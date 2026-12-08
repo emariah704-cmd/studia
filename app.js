@@ -31,8 +31,40 @@ function idbDel(id){if(!idb)return;idb.transaction('files','readwrite').objectSt
 const VIEWS=[['inicio','Início'],['academica','Vida acadêmica'],['cronograma','Cronograma'],['biblioteca','Biblioteca e caderno digital'],['estudos','Central de estudos'],['chat','Chat com IA'],['desempenho','Desempenho'],['horas','Horas complementares'],['config','Configurações']];
 const TITLES={inicio:['Início','Resumo do seu dia e do período atual.'],academica:['Vida acadêmica','Períodos, disciplinas, frequência, notas e calendário.'],cronograma:['Cronograma','Tarefas, planejamento e check-ins.'],biblioteca:['Biblioteca e caderno digital','Materiais, arquivos e seus textos.'],estudos:['Central de estudos','Banco de questões, simulados e revisão.'],chat:['Chat com IA','Assistente local — baseado nos seus materiais.'],desempenho:['Desempenho','Domínio dos conteúdos e evolução.'],horas:['Horas complementares','Atividades, validação e lista de interesse.'],config:['Configurações','Perfil, tema, metas, foco, notificações e backup.']};
 let currentView='inicio', calMode='dia', schedMode='dia', openDiscId=null, openDiscTab='overview', currentChatId=null;
-function go(view){currentView=view;$$('.view').forEach(v=>v.classList.remove('active'));const el=$('#view-'+view);if(el)el.classList.add('active');$('#page-title').textContent=TITLES[view][0];$('#page-sub').textContent=TITLES[view][1];$$('#sidebar-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$$('#bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo({top:0});renderAll()}
-function renderNav(){const nav=$('#sidebar-nav');nav.innerHTML=VIEWS.map(([id,l])=>`<button type="button" data-view="${id}" class="${id===currentView?'active':''}">${l}</button>`).join('');$('#bottom-nav').innerHTML=VIEWS.map(([id,l])=>`<button type="button" data-view="${id}">${l.split(' ')[0]}</button>`).join('');$$('#sidebar-nav button, #bottom-nav button').forEach(b=>b.onclick=()=>go(b.dataset.view))}
+let dashDay=todayStr();
+const IC={
+inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+academica:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg>',
+cronograma:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+biblioteca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 4v16M20 4v16"/><path d="M3 20h18"/></svg>',
+estudos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+desempenho:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+horas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5"/></svg>',
+config:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+check2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l5 5L20 6.5"/><path d="M2 17.5l2 2"/></svg>'};
+function openDrawer(){const d=$('#app-drawer');if(d)d.classList.remove('hidden')}
+function closeDrawer(){const d=$('#app-drawer');if(d)d.classList.add('hidden')}
+window.selectDashDay=iso=>{dashDay=iso;renderDashboard()};
+function overallAvg(){if(!data.grades.length)return null;let n=0,d=0;data.grades.forEach(g=>{const w=Number(g.weight)||1;n+=Number(g.score)*w;d+=w});return d?n/d:null}
+function weekOf(iso){const base=new Date(iso+'T12:00:00');const dow=(base.getDay()+6)%7;base.setDate(base.getDate()-dow);return Array.from({length:7},(_,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);return d})}
+const DOW_PT=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
+function classesOn(iso){const dow=new Date(iso+'T12:00:00').getDay();return data.disciplines.filter(d=>parseSchedule(d.scheduleText).some(s=>s.weekday===dow)).map(d=>({disc:d,times:parseSchedule(d.scheduleText).filter(s=>s.weekday===dow)}))}
+
+function go(view){currentView=view;$$('.view').forEach(v=>v.classList.remove('active'));const el=$('#view-'+view);if(el)el.classList.add('active');$('#page-title').textContent=TITLES[view][0];$('#page-sub').textContent=TITLES[view][1];$$('#sidebar-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$$('#bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const vh=$('#view-header');if(vh)vh.classList.toggle('hidden',view==='inicio');closeDrawer();window.scrollTo({top:0});renderAll()}
+function renderNav(){const nav=$('#sidebar-nav');nav.innerHTML=VIEWS.map(([id,l])=>`<button type="button" data-view="${id}" class="${id===currentView?'active':''}">${l}</button>`).join('');
+const mainNav=[['inicio','Início'],['academica','Disciplinas'],['cronograma','Cronograma'],['chat','Chat com IA']];
+$('#bottom-nav').innerHTML=mainNav.map(([id,l])=>`<button type="button" data-view="${id}" class="${id===currentView?'active':''}">${IC[id]}<span>${l}</span></button>`).join('');
+const dl=$('#drawer-list');if(dl)dl.innerHTML=VIEWS.map(([id,l])=>`<button type="button" class="drawer-item ${id===currentView?'active':''}" data-view="${id}">${IC[id]}<span>${l}</span>${id===currentView?'<span class="dot"></span>':''}</button>`).join('');
+$$('#sidebar-nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
+$$('#bottom-nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
+$$('#drawer-list .drawer-item').forEach(b=>b.onclick=()=>go(b.dataset.view));
+const dName=$('#drawer-name');if(dName)dName.textContent=(data.profile.name||'').trim()||'Seu espaço';
+const dCourse=$('#drawer-course');if(dCourse)dCourse.textContent=(data.profile.course||'').trim()||'Seu espaço acadêmico';
+const dAv=$('#drawer-avatar');if(dAv){const nm=(data.profile.name||'').trim();dAv.textContent=nm?nm.charAt(0).toUpperCase():'E'}
+const av=$('#avatar-initial');if(av){const nm=(data.profile.name||'').trim();av.textContent=nm?nm.charAt(0).toUpperCase():'E'}}
 function applyTheme(){document.documentElement.dataset.theme=data.settings.theme;$('#theme-btn').textContent=data.settings.theme==='dark'?'Tema claro':'Tema escuro';const s=$('#theme-select');if(s)s.value=data.settings.theme}
 function toggleTheme(){data.settings.theme=data.settings.theme==='dark'?'light':'dark';save();applyTheme();toast('Tema atualizado.')}
 // Cálculos — testados em BUILD_REPORT.md
@@ -49,28 +81,77 @@ function currentPeriod(){return data.periods.find(p=>p.id===data.profile.current
 // ---------- Dashboard ----------
 function classesToday(){const dow=new Date().getDay();return data.disciplines.filter(d=>parseSchedule(d.scheduleText).some(s=>s.weekday===dow))}
 function renderDashboard(){
- const p=currentPeriod();$('#period-chip').textContent=p?`Período atual: ${periodName(p.id)}`:'Sem período';
- const today=classesToday();const pending=data.tasks.filter(t=>t.status!=='concluida');
- const upcoming=data.grades.filter(g=>g.date&&g.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
- const att=data.disciplines.map(d=>attendanceFor(d.id)).filter(a=>a.total>0);const avgAtt=att.length?Math.round(att.reduce((s,a)=>s+a.pct,0)/att.length):null;
- const dom=data.contents.filter(c=>c.status==='Dominado').length, rev=data.contents.filter(c=>c.status==='Precisa de revisão').length;
- const cards={resumo:`<h3>Resumo do dia</h3><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><p><strong>${today.length}</strong> aula(s) hoje · <strong>${pending.length}</strong> tarefa(s) pendente(s) · <strong>${upcoming.length}</strong> avaliação(ões) próxima(s)</p>`,
- aulas:`<h3>Aulas do dia</h3>${today.length?today.map(d=>`<p>• ${esc(d.name)} — ${esc(d.scheduleText||'')}</p>`).join(''):'<p>Nenhuma aula hoje.</p>'}`,
- freq:`<h3>Frequência</h3><div class="big">${avgAtt===null?'—':avgAtt+'%'}</div><p>Média das disciplinas com registro. Aula cancelada não conta como falta.</p>`,
- tarefas:`<h3>Tarefas pendentes</h3>${pending.slice(0,5).map(t=>`<p>• ${esc(t.title)} <span class="badge">${esc(t.priority)}</span> ${t.due?fmtDate(t.due):''}</p>`).join('')||'<p>Nenhuma tarefa pendente. 🎉</p>'}`,
- provas:`<h3>Próximas provas e trabalhos</h3>${upcoming.map(g=>`<p>• ${esc(g.title)} — ${esc(discName(g.disciplineId))} · ${fmtDate(g.date)}</p>`).join('')||'<p>Nenhuma avaliação futura cadastrada.</p>'}`,
- metas:`<h3>Metas acadêmicas</h3>${data.goals.filter(g=>!g.done).slice(0,3).map(g=>`<p>${esc(g.title)}</p><div class="progress"><i style="width:${g.progress}%"></i></div>`).join('')||'<p>Sem metas ativas. Crie uma em Configurações.</p>'}`,
- progresso:`<h3>Progresso dos conteúdos</h3><p><strong>${dom}</strong> dominado(s) · <strong>${rev}</strong> precisando de revisão · ${data.contents.length} conteúdo(s) no total</p>`,
- desempenho:`<h3>Desempenho</h3><p>${data.quizzes.length?`Último simulado: ${data.quizzes[data.quizzes.length-1].score}/${data.quizzes[data.quizzes.length-1].total} acertos.`:'Nenhum simulado feito ainda.'}</p><p>${data.questions.length} questão(ões) no banco.</p>`,
- chat:`<h3>Assistente local</h3><p>Pergunte sobre seus materiais, peça resumo ou questões.</p><button class="btn small" onclick="go('chat')">Abrir chat</button>`};
- $('#dashboard-grid').innerHTML=data.dashboard.filter(c=>c.visible).map(c=>`<div class="card ${c.highlight?'highlight':''}">${cards[c.id]||''}</div>`).join('')||'<div class="card"><p>Todos os cartões estão ocultos. Restaure a configuração original abaixo.</p></div>';
- $('#dashboard-controls').innerHTML=`<strong>Personalizar dashboard</strong><p class="muted">Mostre, oculte, destaque ou reordene os cartões. A configuração fica salva neste aparelho.</p>`+data.dashboard.map((c,i)=>`<label style="display:inline-block;margin:4px 10px 4px 0"><input type="checkbox" data-dash="${c.id}" ${c.visible?'checked':''} style="width:auto"> ${esc(c.label)}</label><button class="btn ghost small" data-hl="${c.id}">${c.highlight?'★ Destacado':'Destacar'}</button><button class="btn ghost small" data-up="${i}" ${i===0?'disabled':''}>↑</button><button class="btn ghost small" data-down="${i}" ${i===data.dashboard.length-1?'disabled':''}>↓</button><br>`).join('')+`<button class="btn secondary small" id="dash-restore" style="margin-top:8px">Restaurar configuração original</button>`;
- $$('#dashboard-controls [data-dash]').forEach(cb=>cb.onchange=()=>{const c=data.dashboard.find(x=>x.id===cb.dataset.dash);c.visible=cb.checked;save();renderDashboard()});
- $$('#dashboard-controls [data-hl]').forEach(b=>b.onclick=()=>{const c=data.dashboard.find(x=>x.id===b.dataset.hl);c.highlight=!c.highlight;save();renderDashboard()});
- $$('#dashboard-controls [data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[data.dashboard[i-1],data.dashboard[i]]=[data.dashboard[i],data.dashboard[i-1]];save();renderDashboard()}});
- $$('#dashboard-controls [data-down]').forEach(b=>b.onclick=()=>{const i=+b.dataset.down;if(i<data.dashboard.length-1){[data.dashboard[i+1],data.dashboard[i]]=[data.dashboard[i],data.dashboard[i+1]];save();renderDashboard()}});
- $('#dash-restore').onclick=()=>{data.dashboard=defaultData().dashboard;save();renderDashboard();toast('Dashboard restaurado.')};
+ const defIds=defaultData().dashboard.map(c=>c.id);
+ defIds.forEach(id=>{if(!data.dashboard.find(c=>c.id===id))data.dashboard.push({id,label:id,visible:true,highlight:false})});
+ const vis=id=>true; // dashboard fixa, igual ao Lovable
+ const p=currentPeriod();const pc=$('#period-chip');if(pc)pc.textContent=p?`Período atual: ${periodName(p.id)}`:'Sem período';
+ const firstName=(data.profile.name||'').trim().split(' ')[0]||'estudante';
+ const dn=$('#dash-name');if(dn)dn.textContent=firstName;
+ const dd=$('#dash-date');if(dd)dd.textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ const ps=$('#dash-period');if(ps)ps.innerHTML=data.periods.map(x=>`<option value="${x.id}" ${x.id===data.profile.currentPeriodId?'selected':''}>${esc(periodName(x.id))}</option>`).join('')||'<option value="">Sem período</option>';
+ const hero=$('#dash-hero');if(hero)hero.classList.toggle('hidden',!vis('resumo'));
+ const iaHero=$('#dash-ia');if(iaHero)iaHero.classList.toggle('hidden',!vis('chat'));
+ // --- Stats 2x2 (valores reais) ---
+ const pending=data.tasks.filter(t=>t.status!=='concluida');
+ const att=data.disciplines.map(d=>attendanceFor(d.id)).filter(a=>a.total>0);
+ const avgAtt=att.length?Math.round(att.reduce((s,a)=>s+a.pct,0)/att.length):null;
+ const avg=overallAvg();
+ const stats=[];
+ if(vis('resumo'))stats.push({label:'Disciplinas ativas',chip:'lilac',icon:IC.biblioteca,value:String(data.disciplines.length),sub:data.disciplines.length?'No período atual':'Sua jornada começa aqui'});
+ if(vis('freq'))stats.push({label:'Frequência geral',chip:'green',icon:IC.check,value:avgAtt===null?'—':avgAtt+'%',sub:avgAtt===null?'Nenhuma aula registrada':'Média das disciplinas'});
+ if(vis('tarefas'))stats.push({label:'Tarefas pendentes',chip:'amber',icon:IC.clock,value:String(pending.length),sub:pending.length?'Para organizar hoje':'Tudo em dia por enquanto'});
+ if(vis('desempenho'))stats.push({label:'Média do período',chip:'lilac',icon:IC.desempenho,value:avg===null?'—':avg.toFixed(1).replace('.',','),sub:avg===null?'Suas notas aparecerão aqui':'Média ponderada do período'});
+ const sg=$('#dash-stats');if(sg)sg.innerHTML=stats.map(s=>`<div class="stat-card"><div class="stat-top"><span class="stat-label">${s.label}</span><span class="icon-chip ${s.chip}">${s.icon}</span></div><div class="stat-value">${s.value}</div><p class="stat-sub">${s.sub}</p></div>`).join('');
+ // --- Aulas do dia + semana ---
+ const aulasEl=$('#dash-aulas');
+ if(aulasEl){
+  if(!vis('aulas')){aulasEl.classList.add('hidden')}else{aulasEl.classList.remove('hidden');
+  const week=weekOf(dashDay);const todayIso=todayStr();
+  const strip=week.map(d=>{const iso=d.toISOString().slice(0,10);const isToday=iso===todayIso;const isSel=iso===dashDay;return `<button type="button" class="day-cell ${isToday?'today':''} ${isSel?'selected':''}" onclick="selectDashDay('${iso}')"><span class="dow">${DOW_PT[(d.getDay()+6)%7]}</span><span class="dnum">${d.getDate()}</span></button>`}).join('');
+  const list=classesOn(dashDay);const isToday=dashDay===todayIso;
+  const body=list.length?list.map(({disc,times})=>`<div class="class-row"><div><strong>${esc(disc.name)}</strong><br><span class="muted">${esc(disc.teacher||'')}</span></div><span class="badge">${times.map(t=>t.start+'–'+t.end).join(', ')}</span></div>`).join('')
+   :`<div class="empty-state"><div class="empty-icon">${IC.cronograma}</div><h4>${isToday?'Nenhuma aula por aqui hoje':'Nenhuma aula neste dia'}</h4><p>Um respiro para revisar, planejar ou aprender algo novo.</p><button class="link-btn" type="button" onclick="go('academica')">Organizar minhas disciplinas <span>→</span></button></div>`;
+  aulasEl.innerHTML=`<div class="card-head"><h3>${IC.academica}Aulas do dia</h3><button class="link-btn" type="button" onclick="go('academica')">Ver disciplinas <span>→</span></button></div><div class="week-strip">${strip}</div>${body}`;}
+ }
+ // --- Próximas avaliações ---
+ const avEl=$('#dash-avaliacoes');
+ if(avEl){
+  if(!vis('provas')){avEl.classList.add('hidden')}else{avEl.classList.remove('hidden');
+  const upcoming=data.grades.filter(g=>g.date&&g.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const body=upcoming.length?`<div class="mini-list">`+upcoming.map(g=>`<div class="mini-row"><div><strong>${esc(g.title)}</strong><br><span class="muted">${esc(g.type)} · ${esc(discName(g.disciplineId))}</span></div><span class="badge">${fmtDate(g.date)}</span></div>`).join('')+`</div>`
+   :`<div class="empty-state"><div class="empty-icon">${IC.cronograma}</div><h4>Sem avaliações agendadas</h4><p>Provas, trabalhos e apresentações, sem deixar nada passar.</p></div>`;
+  avEl.innerHTML=`<div class="card-head"><h3>${IC.cronograma}Próximas avaliações</h3><button class="link-btn" type="button" onclick="go('academica')">Ver calendário <span>→</span></button></div>${body}`;}
+ }
+ // --- Meu aprendizado ---
+ const apEl=$('#dash-aprendizado');
+ if(apEl){
+  if(!vis('progresso')&&!vis('desempenho')){apEl.classList.add('hidden')}else{apEl.classList.remove('hidden');
+  const dom=data.contents.filter(c=>c.status==='Dominado').length, dev=data.contents.filter(c=>c.status==='Em desenvolvimento').length, rev=data.contents.filter(c=>c.status==='Precisa de revisão').length;
+  const qAvg=data.quizzes.length?Math.round(data.quizzes.reduce((s,q)=>s+q.score/q.total,0)/data.quizzes.length*100):null;
+  const empty=!data.contents.length&&!data.quizzes.length;
+  const body=empty?`<div class="empty-state"><div class="empty-icon">${IC.desempenho}</div><h4>Seu progresso começa aqui</h4><p>Cada conteúdo estudado é mais um passo na sua jornada.</p></div>`
+   :`<div class="mini-list"><div class="mini-row"><div><strong>${dom} dominado(s)</strong><br><span class="muted">${dev} em desenvolvimento · ${rev} precisando de revisão</span></div><span class="badge">${data.contents.length} conteúdo(s)</span></div><div class="mini-row"><div><strong>Simulados: ${data.quizzes.length}</strong><br><span class="muted">Média de acertos nos simulados</span></div><span class="badge">${qAvg===null?'—':qAvg+'%'}</span></div></div>`;
+  apEl.innerHTML=`<div class="card-head"><h3>${IC.desempenho}Meu aprendizado</h3><button class="link-btn" type="button" onclick="go('desempenho')">Ver detalhes <span>→</span></button></div>${body}`;}
+ }
+ // --- Tarefas pendentes ---
+ const tfEl=$('#dash-tarefas');
+ if(tfEl){
+  if(!vis('tarefas')){tfEl.classList.add('hidden')}else{tfEl.classList.remove('hidden');
+  const body=pending.length?`<div class="mini-list">`+pending.slice(0,5).map(t=>`<div class="mini-row"><div><strong>${esc(t.title)}</strong><br><span class="muted">${esc(discName(t.disciplineId))}${t.due?' · '+fmtDate(t.due):''}</span></div><button class="btn ghost small" type="button" onclick="toggleTask('${t.id}')">Concluir</button></div>`).join('')+`</div>`
+   :`<div class="empty-state"><div class="empty-icon">${IC.check2}</div><h4>Tudo em dia, tudo mais leve</h4><p>Adicione suas próximas tarefas e acompanhe cada pequena conquista.</p></div>`;
+  tfEl.innerHTML=`<div class="card-head"><h3>${IC.check2}Tarefas pendentes</h3><button class="btn small" type="button" onclick="go('cronograma')">+ Adicionar</button></div>${body}`;}
+ }
+ // --- Metas ---
+ const mtEl=$('#dash-metas');
+ if(mtEl){
+  if(!vis('metas')){mtEl.classList.add('hidden')}else{mtEl.classList.remove('hidden');
+  const active=data.goals.filter(g=>!g.done).slice(0,3);
+  const body=active.length?`<div class="mini-list">`+active.map(g=>`<div style="padding:10px 0;border-bottom:1px solid var(--border-soft)"><strong>${esc(g.title)}</strong><div class="progress" style="margin-top:8px"><i style="width:${g.progress}%"></i></div><span class="muted">${g.progress}% concluído${g.deadline?' · prazo '+fmtDate(g.deadline):''}</span></div>`).join('')+`</div>`
+   :`<div class="empty-state"><div class="empty-icon">${IC.estudos}</div><h4>Onde você quer chegar?</h4><p>Dê um propósito aos seus estudos, uma meta de cada vez.</p></div>`;
+  mtEl.innerHTML=`<div class="card-head"><h3>${IC.estudos}Metas acadêmicas</h3><button class="btn small" type="button" onclick="go('config')">+ Nova meta</button></div>${body}`;}
+ }
 }
+
 // ---------- Vida acadêmica ----------
 function renderPeriods(){
  $('#periods-list').innerHTML=data.periods.length?data.periods.map(p=>`<div class="card" style="margin:8px 0"><strong>${p.year} — ${esc(p.semester)}</strong> ${p.archived?'<span class="badge">Arquivado</span>':'<span class="badge ok">Ativo</span>'}<br><span class="muted">${fmtDate(p.start)} a ${fmtDate(p.end)} · ${esc(p.notes||'')}</span><br><button class="btn ghost small" onclick="setCurrentPeriod('${p.id}')">Definir como atual</button> <button class="btn ghost small" onclick="toggleArchivePeriod('${p.id}')">${p.archived?'Desarquivar':'Arquivar / encerrar'}</button> <button class="btn danger small" onclick="delItem('periods','${p.id}')">Excluir</button></div>`).join(''):'<p class="muted">Nenhum período cadastrado. Use o formulário abaixo — comece pelo período atual.</p>';
@@ -236,6 +317,17 @@ function renderFocusHistory(){
  $('#focus-history').innerHTML='<h4>Histórico de sessões</h4>'+(data.sessions.length?data.sessions.slice().reverse().slice(0,10).map(s=>`<p>• ${fmtDate(s.date)} — ${esc(discName(s.disciplineId))}: ${fmtHours(s.minutes)} (${esc(s.type)})</p>`).join(''):'<p class="muted">Nenhuma sessão registrada.</p>')+Object.entries(byDisc).map(([k,v])=>`<p>Tempo total em ${esc(discName(k))}: <strong>${fmtHours(v)}</strong></p>`).join('');
 }
 function logSession(minutes,type){if(minutes<1)return;data.sessions.push({id:uid(),disciplineId:$('#focus-disc').value||'',date:todayStr(),minutes,type});save();renderFocusHistory()}
+// ---------- Busca global ----------
+function doSearch(q){
+ if(!q){toast('Digite algo para buscar.');return}
+ const ql=q.toLowerCase();const out=[];
+ data.disciplines.filter(d=>(d.name+' '+(d.teacher||'')).toLowerCase().includes(ql)).forEach(d=>out.push({label:'Disciplina: '+d.name,sub:d.teacher||periodName(d.periodId),type:'discipline',id:d.id}));
+ data.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(ql)).forEach(n=>out.push({label:'Caderno: '+n.title,sub:discName(n.disciplineId),type:'note',id:n.id}));
+ data.tasks.filter(t=>t.title.toLowerCase().includes(ql)).forEach(t=>out.push({label:'Tarefa: '+t.title,sub:t.status+(t.due?' · '+fmtDate(t.due):''),type:'task',id:t.id}));
+ data.questions.filter(x=>x.statement.toLowerCase().includes(ql)).forEach(x=>out.push({label:'Questão: '+x.statement.slice(0,80),sub:x.subject,type:'question',id:x.id}));
+ openModal(`<h3>Resultados para “${esc(q)}”</h3>`+(out.length?out.map(r=>`<p><button class="link-btn" type="button" onclick="goSearchResult('${r.type}','${r.id}')">${esc(r.label)}</button><br><span class="muted">${esc(r.sub||'')}</span></p>`).join(''):'<p class="muted">Nada encontrado em disciplinas, caderno, tarefas ou questões.</p>'));
+}
+window.goSearchResult=(type,id)=>{$('#modal-root').innerHTML='';if(type==='discipline'){go('academica');openDiscipline(id)}else if(type==='note'){go('biblioteca')}else if(type==='task'){go('cronograma')}else if(type==='question'){go('estudos')}};
 // ---------- Config / Backup ----------
 function renderSettings(){
  const p=data.profile;const pf=$('#profile-form');if(pf){pf.name.value=p.name||'';pf.email.value=p.email||'';pf.course.value=p.course||'';pf.institution.value=p.institution||'';pf.currentPeriodId.innerHTML=data.periods.map(x=>`<option value="${x.id}" ${x.id===p.currentPeriodId?'selected':''}>${esc(periodName(x.id))}</option>`).join('')}
@@ -252,7 +344,7 @@ function exportBackup(){
 // ---------- Setup / PIN ----------
 function showSetup(){
  if(data.profile.setupDone)return;
- $('#setup-root').innerHTML=`<div class="modal"><div class="modal-box setup"><h2>Bem-vinda ao Studia 💜</h2><p>Vamos configurar em 1 minuto. Você pode mudar tudo depois em Configurações. Seus dados ficam só neste aparelho.</p><form id="setup-form"><label>Seu nome<input name="name" placeholder="Ex.: Mariah" required></label><label>Curso<input name="course" placeholder="Ex.: Enfermagem"></label><label>Instituição<input name="institution" placeholder="Ex.: Universidade…"></label><div class="row"><div><label>Ano do período atual<input name="year" type="number" value="2026"></label></div><div><label>Semestre<select name="semester"><option>1º semestre</option><option>2º semestre</option></select></label></div></div><button class="btn" type="submit">Começar a usar o Studia</button></form></div></div>`;
+ $('#setup-root').innerHTML=`<div class="modal setup-modal"><div class="modal-box"><div class="setup-brand"><span class="setup-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg></span><span class="setup-brand-text">studia<span class="dot">.</span></span></div><h2 class="setup-title">Bem-vinda ao Studia</h2><p class="setup-sub">Seu espaço acadêmico. Só seu.</p><form id="setup-form"><label>Seu nome<input name="name" placeholder="Ex.: Mariah" required></label><label>Curso<input name="course" placeholder="Ex.: Enfermagem"></label><label>Instituição<input name="institution" placeholder="Ex.: Universidade…"></label><div class="row"><div><label>Ano do período atual<input name="year" type="number" value="2026"></label></div><div><label>Semestre<select name="semester"><option>1º semestre</option><option>2º semestre</option></select></label></div></div><button class="btn" type="submit">Começar a usar o Studia</button></form><p class="setup-note">Sem conta, sem senha, sem servidor — seus dados ficam só neste aparelho.</p></div></div>`;
  $('#setup-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.profile.name=f.get('name');data.profile.course=f.get('course');data.profile.institution=f.get('institution');const pid=uid();data.periods.push({id:pid,year:Number(f.get('year'))||2026,semester:f.get('semester'),start:todayStr(),end:'',notes:'',archived:false});data.profile.currentPeriodId=pid;data.profile.setupDone=true;save();$('#setup-root').innerHTML='';renderAll();toast('Studia pronto! Bem-vinda 💜')};
 }
 function checkPin(){
@@ -272,6 +364,15 @@ function fillSelects(){
 function renderAll(){renderNav();applyTheme();fillSelects();renderDashboard();renderPeriods();renderDisciplines();renderCalendar();renderDisciplineDetail();renderTasks();renderFiles();renderNotes();renderQuestions();renderChat();renderContents();renderHours();renderGoals();renderFocusHistory();renderSettings();$('#focus-display').textContent=fmtClock(focusLeft)}
 // ---------- Eventos ----------
 function bind(){
+ $('#menu-btn').onclick=openDrawer;
+ $('#brand-home').onclick=()=>go('inicio');
+ $('#profile-chip').onclick=()=>go('config');
+ $$('[data-close-drawer]').forEach(b=>b.onclick=closeDrawer);
+ $('#hero-start').onclick=()=>{go('academica');setTimeout(()=>{const i=$('#discipline-form input[name=name]');if(i)i.focus()},150)};
+ $('#ia-chat-btn').onclick=()=>go('chat');
+ $('#foco-start-btn').onclick=()=>{go('config');setTimeout(()=>{const d=$('#focus-display');if(d){d.scrollIntoView({behavior:'smooth',block:'center'});const b=$('#focus-start');if(b)b.click()}},300)};
+ $('#dash-period').onchange=e=>{if(e.target.value)setCurrentPeriod(e.target.value)};
+ $('#global-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch(e.target.value.trim())}});
  $('#theme-btn').onclick=toggleTheme;$('#theme-select').onchange=e=>{data.settings.theme=e.target.value;save();applyTheme()};
  $('#quick-add-btn').onclick=()=>{go('cronograma');setTimeout(()=>{const i=$('#task-form input[name=title]');if(i)i.focus()},100)};
  $$('#cal-tabs button').forEach(b=>b.onclick=()=>{calMode=b.dataset.cal;$$('#cal-tabs button').forEach(x=>x.classList.toggle('active',x===b));renderCalendar()});
