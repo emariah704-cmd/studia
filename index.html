@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8062A5">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Studia">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=4">
 <style id="inline-css">
 /* Studia — estilos. Paleta: creme #F4EBDD, lilás #B9A0D8, roxo #8062A5, lavanda #E5D9F0 */
 :root{--bg:#F4EBDD;--bg2:#fffaf2;--card:#ffffff;--lav:#E5D9F0;--lilac:#B9A0D8;--purple:#8062A5;--purple-d:#5d437d;--text:#2e2438;--muted:#6f6480;--border:#e3d6c8;--ok:#2e7d5b;--warn:#a86a00;--bad:#b3261e;--radius:16px;--shadow:0 6px 24px rgba(90,60,120,.10)}
@@ -84,6 +84,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;borde
 
 </head>
 <body>
+<script>
+(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=4')){location.replace(location.pathname+'?v=4');}} }catch(e){}})();
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js')>-1){/* new sw will take over */}})}).catch(function(){})}
+</script>
 <div class="app">
 <aside class="sidebar" aria-label="Menu principal">
 <div class="brand"><img src="icon-192.png" alt="Ícone do Studia — cérebro lilás" style="width:36px;height:36px;border-radius:10px"><span class="brand-text">Studia<small id="brand-sub">Sua graduação em um só lugar</small></span></div>
