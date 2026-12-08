@@ -17,13 +17,17 @@ dashboard:[{id:'resumo',label:'Resumo do dia',visible:true,highlight:false},{id:
 let data;
 try{data=JSON.parse(localStorage.getItem(KEY))||defaultData()}catch(e){data=defaultData()}
 if(!data.dashboard)data=defaultData();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('Não foi possível salvar (armazenamento cheio).','error')}};
+let lastSavedAt=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));lastSavedAt=new Date();idbPutData(KEY,JSON.stringify(data));const si=document.querySelector('#storage-info');if(si)si.textContent=storageInfoText()}catch(e){toast('Não foi possível salvar (armazenamento cheio).','error')}};
+function storageInfoText(){let n=0;try{n=(localStorage.getItem(KEY)||'').length}catch(e){}return `Dados salvos localmente: ${n.toLocaleString('pt-BR')} caracteres · ${data.filesMeta.length} arquivo(s) na biblioteca`+(lastSavedAt?` · último salvamento às ${lastSavedAt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:'')+' · cópia de segurança também guardada no aparelho.'}
 function toast(msg,type){const t=document.createElement('div');t.className='toast';t.textContent=msg;if(type==='error')t.style.background='#b3261e';$('#toast-root').appendChild(t);setTimeout(()=>t.remove(),3200)}
 function openModal(html){$('#modal-root').innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="modal-box">${html}<div style="text-align:right;margin-top:12px"><button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Fechar</button></div></div></div>`}
 function confirmDlg(msg,onYes){$('#modal-root').innerHTML=`<div class="modal"><div class="modal-box"><p>${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="document.getElementById('modal-root').innerHTML=''">Cancelar</button><button class="btn danger" id="confirm-yes">Confirmar</button></div></div></div>`;$('#confirm-yes').onclick=()=>{$('#modal-root').innerHTML='';onYes()}}
 // IndexedDB — arquivos
 let idb=null;
-function openIDB(){return new Promise(res=>{const r=indexedDB.open('studia_files',1);r.onupgradeneeded=()=>{r.result.createObjectStore('files',{keyPath:'id'})};r.onsuccess=()=>{idb=r.result;res(true)};r.onerror=()=>res(false)})}
+function openIDB(){return new Promise(res=>{const r=indexedDB.open('studia_files',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files',{keyPath:'id'});if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv',{keyPath:'key'})};r.onsuccess=()=>{idb=r.result;res(true)};r.onerror=()=>res(false)})}
+function idbPutData(key,value){return new Promise(res=>{if(!idb)return res(false);try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put({key,value});t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+function idbGetData(key){return new Promise(res=>{if(!idb)return res(null);try{const r=idb.transaction('kv').objectStore('kv').get(key);r.onsuccess=()=>res(r.result?r.result.value:null);r.onerror=()=>res(null)}catch(e){res(null)}})}
 function idbPut(id,blob){return new Promise(res=>{if(!idb)return res(false);const t=idb.transaction('files','readwrite');t.objectStore('files').put({id,blob});t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}
 function idbGet(id){return new Promise(res=>{if(!idb)return res(null);const r=idb.transaction('files').objectStore('files').get(id);r.onsuccess=()=>res(r.result?r.result.blob:null);r.onerror=()=>res(null)})}
 function idbDel(id){if(!idb)return;idb.transaction('files','readwrite').objectStore('files').delete(id)}
@@ -336,15 +340,17 @@ function renderSettings(){
  const af=$('#ai-form');if(af){af.endpoint.value=data.settings.ai.endpoint||'';af.apiKey.value=data.settings.ai.apiKey||'';af.allowMaterials.checked=!!data.settings.ai.allowMaterials}
  const today=classesToday();const due=data.tasks.filter(t=>t.due===todayStr()&&t.status!=='concluida');
  $('#daily-summary').innerHTML=`<strong>Resumo diário:</strong> ${today.length} aula(s) hoje · ${due.length} tarefa(s) para hoje · ${data.grades.filter(g=>g.date===todayStr()).length} avaliação(ões) hoje. Lembretes ativos: ${Object.entries(data.settings.notifications).filter(([k,v])=>v===true).map(([k])=>k).join(', ')||'nenhum'}. Horário: ${data.settings.notifications.time||'08:00'} · Silêncio a partir de ${data.settings.notifications.quietStart||'22:00'}. Notificação push não é possível no GitHub Pages sem servidor — os lembretes aparecem aqui dentro do app.`;
- try{$('#storage-info').textContent=`Dados salvos localmente: ${(localStorage.getItem(KEY)||'').length.toLocaleString('pt-BR')} caracteres em localStorage · ${data.filesMeta.length} arquivo(s) na biblioteca.`}catch(e){}
+ try{$('#storage-info').textContent=storageInfoText()}catch(e){}
 }
 function exportBackup(){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`studia-backup-${todayStr()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Backup exportado. Guarde este arquivo com cuidado.');
 }
 // ---------- Setup / PIN ----------
 function showSetup(){
- if(data.profile.setupDone)return;
+ if(data.profile.setupDone||data.profile.name)return;
  $('#setup-root').innerHTML=`<div class="modal setup-modal"><div class="modal-box"><div class="setup-brand"><span class="setup-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg></span><span class="setup-brand-text">studia<span class="dot">.</span></span></div><h2 class="setup-title">Bem-vinda ao Studia</h2><p class="setup-sub">Seu espaço acadêmico. Só seu.</p><form id="setup-form"><label>Seu nome<input name="name" placeholder="Ex.: Mariah" required></label><label>Curso<input name="course" placeholder="Ex.: Enfermagem"></label><label>Instituição<input name="institution" placeholder="Ex.: Universidade…"></label><div class="row"><div><label>Ano do período atual<input name="year" type="number" value="2026"></label></div><div><label>Semestre<select name="semester"><option>1º semestre</option><option>2º semestre</option></select></label></div></div><button class="btn" type="submit">Começar a usar o Studia</button></form><p class="setup-note">Sem conta, sem senha, sem servidor — seus dados ficam só neste aparelho.</p></div></div>`;
+ const sf=$('#setup-form');
+ sf.addEventListener('input',()=>{const f=new FormData(sf);data.profile.name=f.get('name')||'';data.profile.course=f.get('course')||'';data.profile.institution=f.get('institution')||'';try{localStorage.setItem(KEY,JSON.stringify(data));idbPutData(KEY,JSON.stringify(data))}catch(e){}});
  $('#setup-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.profile.name=f.get('name');data.profile.course=f.get('course');data.profile.institution=f.get('institution');const pid=uid();data.periods.push({id:pid,year:Number(f.get('year'))||2026,semester:f.get('semester'),start:todayStr(),end:'',notes:'',archived:false});data.profile.currentPeriodId=pid;data.profile.setupDone=true;save();$('#setup-root').innerHTML='';renderAll();toast('Studia pronto! Bem-vinda 💜')};
 }
 function checkPin(){
@@ -405,6 +411,7 @@ function bind(){
  $('#ai-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.settings.ai={endpoint:f.get('endpoint'),apiKey:f.get('apiKey'),allowMaterials:!!f.get('allowMaterials')};save();toast('Configuração da IA salva localmente. A chave não vai para o repositório.')};
  $('#pin-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const pin=f.get('pin');if(pin&&!/^\d{4}$/.test(pin)){toast('O PIN deve ter 4 dígitos.','error');return}data.settings.pin=pin||'';save();toast(data.settings.pin?'PIN local salvo.':'PIN removido.')};
  $('#export-btn').onclick=exportBackup;
+ const stb=$('#save-test-btn');if(stb)stb.onclick=async()=>{const el=$('#save-test-result');let lsOk=false,idbOk=false;try{localStorage.setItem('studia_test','ok');lsOk=localStorage.getItem('studia_test')==='ok';localStorage.removeItem('studia_test')}catch(e){}idbOk=await idbPutData('studia_test','ok').then(async ok=>{if(!ok)return false;const v=await idbGetData('studia_test');return v==='ok'});const msg=lsOk&&idbOk?'✅ Salvamento funcionando neste aparelho — seus dados ficam guardados ao fechar e reabrir.':(lsOk?'⚠️ Salvamento simples funciona, mas a cópia de segurança falhou — exporte um backup em Configurações.':'❌ Este navegador está bloqueando o salvamento. Verifique Ajustes do iPhone → Safari → “Bloquear Todos os Cookies” precisa estar DESLIGADO, e não use aba privada.');if(el)el.textContent=msg;toast(lsOk&&idbOk?'Teste de salvamento: funcionando ✅':'Teste de salvamento: problema encontrado')};
  $('#import-file').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const incoming=JSON.parse(r.result);confirmDlg('Importar este backup e SUBSTITUIR os dados atuais? Faça um export antes, por segurança.',()=>{data=incoming;save();renderAll();toast('Backup importado.')})}catch(err){toast('Arquivo de backup inválido.','error')}};r.readAsText(file)};
  $('#delete-all-btn').onclick=()=>confirmDlg('Excluir TODOS os dados do Studia neste aparelho? Isso não pode ser desfeito. Exporte um backup antes.',()=>{localStorage.removeItem(KEY);data=defaultData();save();renderAll();showSetup();toast('Todos os dados foram excluídos.')});
  // Foco
@@ -416,6 +423,8 @@ function bind(){
 }
 // Init
 document.addEventListener('DOMContentLoaded',async()=>{
- await openIDB();bind();renderAll();showSetup();checkPin();
+ await openIDB();
+ try{if(!data.profile.name&&!data.profile.setupDone){const backup=await idbGetData(KEY);if(backup){const restored=JSON.parse(backup);if(restored&&restored.profile&&(restored.profile.name||restored.profile.setupDone)){data=restored;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}}}}catch(e){}
+ bind();renderAll();showSetup();checkPin();
  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 });

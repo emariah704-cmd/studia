@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8062A5">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Studia">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <style id="inline-css">
 /* Studia — visual Lovable-like. Paleta: creme #F4EBDD, lilás #B9A0D8, roxo #8062A5, lavanda #E5D9F0.
    Mobile-first, coluna única centralizada, cartões brancos, cantos generosos, estados vazios desenhados. */
@@ -279,7 +279,7 @@ th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical
 </head>
 <body>
 <script>
-(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=5')){location.replace(location.pathname+'?v=5');}} }catch(e){}})();
+(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=7')){location.replace(location.pathname+'?v=7');}} }catch(e){}})();
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js')>-1){/* new sw will take over */}})}).catch(function(){})}
 </script>
 <div class="app">
@@ -394,9 +394,9 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <div class="card" style="margin-top:14px"><h3>Assistente / IA — configuração futura</h3><p>Sem servidor, não há IA externa aqui. Quando quiser conectar uma API no futuro, configure abaixo. <strong>Nunca cole uma chave neste repositório nem envie o arquivo de backup com ela.</strong></p><form id="ai-form"><label>Provedor / endpoint (opcional)<input name="endpoint" placeholder="https://api.exemplo.com/v1"></label><label>Chave de API (fica só neste aparelho, no backup local)<input name="apiKey" type="password" autocomplete="off" placeholder="Deixe em branco por enquanto"></label><label><input type="checkbox" name="allowMaterials" style="width:auto"> Assistente pode usar meus materiais, resumos e histórico de simulados</label><button class="btn" type="submit">Salvar configuração da IA</button></form></div>
 <div class="card" style="margin-top:14px"><h3>Segurança, backup e dados</h3><div class="notice"><strong>Sobre segurança (leia):</strong> não há cadastro/login com servidor, recuperação de senha nem sincronização entre aparelhos nesta versão estática. Os dados ficam só neste navegador/aparelho. A sincronização entre aparelhos é feita por exportar/importar o arquivo de backup. O bloqueio por PIN abaixo é apenas local, neste aparelho — não é segurança de servidor.</div>
 <form id="pin-form"><label>PIN local (4 dígitos, opcional)<input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></label><button class="btn" type="submit">Salvar PIN</button></form>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="export-btn" type="button">Exportar backup (JSON)</button><label class="btn secondary" style="cursor:pointer">Importar backup<input type="file" id="import-file" accept="application/json" class="hidden"></label><button class="btn danger" id="delete-all-btn" type="button">Excluir todos os dados</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="export-btn" type="button">Exportar backup (JSON)</button><button class="btn secondary" id="save-test-btn" type="button">Testar salvamento</button><label class="btn secondary" style="cursor:pointer">Importar backup<input type="file" id="import-file" accept="application/json" class="hidden"></label><button class="btn danger" id="delete-all-btn" type="button">Excluir todos os dados</button></div>
 <p class="muted">Exportação inclui períodos, disciplinas, frequência, notas, tarefas, caderno, questões, chats, metas, horas e sessões. Arquivos da biblioteca são exportados como metadados; o conteúdo fica no IndexedDB deste aparelho.</p>
-<div id="storage-info" class="muted"></div></div>
+<div id="storage-info" class="muted"></div><div id="save-test-result" class="muted" style="margin-top:6px"></div></div>
 </section>
 </main>
 </div>
