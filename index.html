@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="light">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studia — Vida universitária organizada</title>
 <meta name="description" content="Aplicativo acadêmico pessoal e privado para organizar graduação: disciplinas, frequência, notas, cronograma, biblioteca, simulados, desempenho e horas complementares.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8062A5">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Studia">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <style id="inline-css">
 /* Studia — visual Lovable-like. Paleta: creme #F4EBDD, lilás #B9A0D8, roxo #8062A5, lavanda #E5D9F0.
    Mobile-first, coluna única centralizada, cartões brancos, cantos generosos, estados vazios desenhados. */
@@ -596,6 +596,97 @@ label{font-size:14px;font-weight:700;color:var(--text)}
 @media(max-width:380px){.greet-title{font-size:32px}.view-header h1{font-size:30px}.stats-grid{gap:8px}.stat-value{font-size:24px}}
 #focus-display{font-family:var(--serif);font-size:22px;color:var(--muted)}
 
+/* ===== v11 · idêntico ao modelo: tela principal limpa, formulário só em folha ===== */
+html,body{width:100%;overflow-x:hidden}
+.app{width:100%}
+@media(max-width:700px){.app,.main,.app-header,.bottomnav{max-width:none;width:100%}}
+.main{padding:0 18px calc(112px + env(safe-area-inset-bottom))}
+.app-header{position:sticky;top:0;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;background:var(--bg);backdrop-filter:none;gap:8px}
+.brand-mark-icon{display:none!important}
+.brand-mark-text{font-size:21px}
+#profile-chip{display:none!important}
+.icon-btn{width:40px;height:40px;border:0;background:transparent;border-radius:50%}
+.search-pill{flex:0 0 auto;margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--lav);padding:0;justify-content:center;position:relative;transition:width .2s}
+.search-pill svg{width:19px;height:19px;color:var(--purple-d)}
+.search-pill input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.search-pill:focus-within{width:min(210px,52vw);border-radius:999px;padding:0 14px;justify-content:flex-start}
+.search-pill:focus-within input{position:static;opacity:1;cursor:text}
+.view-header{padding:8px 0 6px}
+.view-header p,.view-header .actions{display:none!important}
+body[data-view="academica"] .page-eyebrow{display:none!important}
+.view-header h1{font-size:30px}
+/* Início = modelo */
+.greet-actions,.date-line svg,.dash-footer{display:none!important}
+.greeting{padding:6px 0 2px}
+.hoje-title{font-family:var(--serif);font-size:21px;margin:0 0 6px}
+.hoje-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border-soft);padding:14px 2px;color:var(--text)}
+.hoje-text{flex:1;min-width:0}.hoje-text strong{display:block;font-size:16px}.hoje-text small{color:var(--muted);font-size:14px}
+.hoje-row.done .hoje-text strong{text-decoration:line-through;color:var(--muted)}
+.hoje-empty{margin:6px 0 2px}
+/* Vida acadêmica = modelo tela 2 */
+.period-summary{display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit}
+.period-summary small{display:block}
+.disc-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:16px 18px;margin:10px 0;color:var(--text);box-shadow:var(--shadow);position:relative}
+.disc-row .disc-bar{width:5px;align-self:stretch;border-radius:999px;flex-shrink:0}
+.disc-row-text{flex:1;min-width:0}.disc-row-text strong{display:block;font-size:16px;line-height:1.3}
+.disc-row-text small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.disc-clock{display:flex!important;align-items:center;gap:5px}.disc-clock svg{width:15px;height:15px}
+.disc-row .chev{color:var(--muted);font-size:22px}
+.disc-empty{padding:8px 2px}
+.fab-add{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));float:none;z-index:45;border-radius:999px;padding:14px 24px;box-shadow:0 12px 28px rgba(93,67,125,.35)}
+/* Folhas */
+.sheet-host{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+.sheet-host>h3,.sheet-host>h4,.sheet-host>p{display:none!important}
+.sheet-host-hidden{display:none!important}
+.sheet-x{float:right;width:38px;height:38px;border-radius:50%;border:0;background:var(--lav);color:var(--purple-d);font-size:22px;line-height:1;cursor:pointer}
+.sheet-title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sheet-pill{background:var(--lav);color:var(--purple-d);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.sheet-box form .btn[type="submit"]{width:100%}
+#discipline-form .row{grid-template-columns:1fr}
+#discipline-form .row:nth-of-type(2){grid-template-columns:1fr 1fr}
+.day-chips{align-items:center}
+.disc-time-label{margin-left:auto}.disc-time-label input{width:104px;margin:0;text-align:center}
+.criteria-row input{margin:0}
+/* Listas limpas + … */
+.list-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:15px 16px;margin:10px 0;box-shadow:var(--shadow)}
+.list-row-main{flex:1;min-width:0;background:none;border:0;text-align:left;padding:0;color:var(--text)}
+.list-row-text{flex:1;min-width:0}.list-row-text strong{display:block;font-size:16px;line-height:1.35}
+.list-row-text small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.done-text{text-decoration:line-through;color:var(--muted)}
+.dots-btn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:22px;font-weight:800;flex-shrink:0;cursor:pointer}
+.menu-list{display:flex;flex-direction:column}
+.menu-row,.menu-row-static{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border-soft);padding:16px 4px;font-size:16px;color:var(--text);cursor:pointer}
+.menu-row-static{cursor:default}.menu-row-static span{flex:1}.menu-row-static small{display:block;color:var(--muted)}
+.menu-row.destructive,.destructive-text{color:#B3261E!important}
+.goal-row{position:relative}.goal-dots{position:absolute;top:8px;right:8px}
+/* Agenda/estudos/biblioteca: sem cartões de gestão */
+#view-cronograma .card,#view-biblioteca .card,#view-estudos .card,#view-desempenho .card,#view-horas .card,#view-config .card{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+#view-cronograma .card>h3,#view-biblioteca .card>h3,#view-estudos .card>h3,#view-desempenho .card>h3,#view-horas .card>h3,#view-horas .card>h4,#view-config .card>h3{display:none!important}
+#planner-suggestions,#week-overview,#sched-tabs,.kind-legend{display:none!important}
+#cal-date{display:none!important}
+#view-cronograma .tabs{margin-top:4px}
+#lib-filter-disc,#lib-filter-type{display:none!important}
+#view-biblioteca .row{display:block!important}
+#perf-recommendations{margin:14px 0}
+.hours-hero{margin-top:6px}
+/* Assistente = modelo */
+.chat-head-row{display:flex;align-items:center;gap:10px}
+.chat-head-row .chat-mode-tabs{flex:1;margin:8px 0}
+.icon-circle{width:44px;height:44px;border-radius:50%;border:0;background:var(--lav);color:var(--purple-d);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.icon-circle svg{width:21px;height:21px}
+.local-note{margin:2px 2px 8px}
+.chat-options-link{display:block;margin:12px auto 0}
+.chat-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+/* Foco = modelo */
+.focus-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.focus-now select{border:0;background:transparent;padding:6px 0;margin:2px 0 0;min-height:40px;font-weight:700}
+.focus-ring{cursor:pointer}
+/* Detalhe da disciplina em folha */
+.detail-sheet{position:fixed;inset:0;z-index:80;background:rgba(30,22,38,.45);display:flex;align-items:flex-end;justify-content:center}
+.detail-sheet-box{background:var(--bg);color:var(--text);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 20px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(30,22,38,.3)}
+.detail-sheet-box .tabs{flex-wrap:nowrap;overflow-x:auto}
+.detail-sheet-box .tabs button{flex:0 0 auto}
+
 </style>
 
 
@@ -605,7 +696,7 @@ label{font-size:14px;font-weight:700;color:var(--text)}
 </head>
 <body>
 <script>
-(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=10')){location.replace(location.pathname+'?v=10');}} }catch(e){}})();
+(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=11')){location.replace(location.pathname+'?v=11');}} }catch(e){}})();
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js')>-1){/* new sw will take over */}})}).catch(function(){})}
 </script>
 <div class="app">
@@ -660,10 +751,10 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 
 <section class="view" id="view-academica" aria-label="Vida acadêmica">
 <div id="vida-guided"></div>
-<div class="card" id="periods-card"><h3>Períodos letivos</h3><p>Encerrar um período arquiva os dados — nada é apagado. Começar um novo período mantém todo o histórico.</p><div id="periods-list"></div>
+<div class="sheet-host-hidden" id="periods-card" hidden><div id="periods-list"></div>
 <form id="period-form"><div class="row"><div><label>Ano *<input name="year" type="number" min="2020" max="2040" required placeholder="2026"></label></div><div><label>Semestre *<select name="semester" required><option value="">Escolher…</option><option>1º semestre</option><option>2º semestre</option></select></label></div></div><div class="row"><div><label>Início<input name="start" type="date"></label></div><div><label>Fim<input name="end" type="date"></label></div></div><label>Observações<textarea name="notes" rows="2"></textarea></label><button class="btn" type="submit">Salvar período</button></form></div>
-<div class="section-head"><h3>Disciplinas</h3><button class="link-btn" type="button" id="disc-ver-todas">Ver todas</button></div><div id="disciplines-list"></div><div class="card" id="discipline-card" style="margin-top:14px"><h3>Nova disciplina</h3>
-<form id="discipline-form"><div class="row"><div><label>Nome da disciplina *<input name="name" required placeholder="Ex.: Psicologia Social"></label></div><div><label>Professor(a)<input name="teacher" placeholder="Opcional"></label></div></div><div class="row"><div><label>Carga horária<input name="workload" type="number" min="0" step="1" placeholder="60 h"></label></div><div><label>Média mínima<input name="minAvg" type="number" min="0" max="10" step="0.1" placeholder="6,0"></label></div><div><label>Período<select name="periodId" id="disc-period"></select></label></div></div><label>Dias da semana</label><div class="day-chips" id="disc-days"></div><div class="row"><div><label>Horário<input id="disc-time" type="time" value="08:00"></label></div><div><label>Duração (h)<input id="disc-duration" type="number" min="0.5" step="0.5" value="2"></label></div></div><label>Dias e horários (texto, editável)<input name="scheduleText" placeholder="segunda 08:00-10:00; quarta 08:00-10:00"></label><label>Observações<textarea name="notes" rows="2"></textarea></label><label>Cor</label><div class="color-swatches" id="disc-colors"></div><label>Cor da disciplina (opcional)<select name="color" id="disc-color-select"><option value="">Automática</option><option value="#B9A0D8">Lilás</option><option value="#F2A7B8">Rosa</option><option value="#9ED1B0">Verde</option><option value="#F4C7A1">Pêssego</option><option value="#A8C4E8">Azul</option><option value="#D8C8A8">Areia</option><option value="#C8A8D8">Lavanda</option><option value="#E8A8A8">Coral</option></select></label><label>Critérios de avaliação</label><div class="criteria-row"><input id="crit-name-1" value="Prova" aria-label="Critério 1"><input id="crit-pct-1" value="60%" aria-label="Peso do critério 1"></div><div class="criteria-row"><input id="crit-name-2" value="Trabalho" aria-label="Critério 2"><input id="crit-pct-2" value="40%" aria-label="Peso do critério 2"></div><button class="link-btn" type="button" id="crit-add">+ Adicionar critério</button><label>Critério de avaliação (texto usado no cálculo)<input name="criteria" placeholder="Prova 60%, Trabalho 40%"></label><button class="btn" type="submit">Salvar disciplina</button></form></div>
+<div class="section-head"><h3>Disciplinas</h3><button class="link-btn" type="button" id="disc-ver-todas">Ver todas</button></div><div id="disciplines-list"></div><div class="sheet-host-hidden" id="discipline-card" hidden>
+<form id="discipline-form"><div class="row"><div><label>Nome da disciplina *<input name="name" required placeholder="Ex.: Psicologia Social"></label></div><div><label>Professor(a)<input name="teacher" placeholder="Opcional"></label></div></div><div class="row"><div><label>Carga horária<input name="workload" type="number" min="0" step="1" placeholder="60 h"></label></div><div><label>Média mínima<input name="minAvg" type="number" min="0" max="10" step="0.1" placeholder="6,0"></label></div><div hidden><label>Período<select name="periodId" id="disc-period"></select></label></div></div><label>Dias da semana</label><div class="day-chips" id="disc-days"></div><div class="row"><div><label class="disc-time-label"><input id="disc-time" type="time" value="08:00" aria-label="Horário"></label></div><div hidden><label>Duração (h)<input id="disc-duration" type="number" min="0.5" step="0.5" value="2"></label></div></div><label hidden>Dias e horários<input name="scheduleText" placeholder="segunda 08:00-10:00; quarta 08:00-10:00"></label><label hidden>Observações<textarea name="notes" rows="2"></textarea></label><label>Cor</label><div class="color-swatches" id="disc-colors"></div><label hidden>Cor da disciplina<select name="color" id="disc-color-select"><option value="">Automática</option><option value="#B9A0D8">Lilás</option><option value="#F2A7B8">Rosa</option><option value="#9ED1B0">Verde</option><option value="#F4C7A1">Pêssego</option><option value="#A8C4E8">Azul</option><option value="#D8C8A8">Areia</option><option value="#C8A8D8">Lavanda</option><option value="#E8A8A8">Coral</option></select></label><label>Critérios de avaliação</label><div class="criteria-row"><input id="crit-name-1" value="Prova" aria-label="Critério 1"><input id="crit-pct-1" value="60%" aria-label="Peso do critério 1"></div><div class="criteria-row"><input id="crit-name-2" value="Trabalho" aria-label="Critério 2"><input id="crit-pct-2" value="40%" aria-label="Peso do critério 2"></div><button class="link-btn" type="button" id="crit-add">+ Adicionar critério</button><label hidden>Critério de avaliação<input name="criteria" placeholder="Prova 60%, Trabalho 40%"></label><button class="btn" type="submit">Salvar disciplina</button></form></div>
 <button class="btn fab-add" id="vida-add-btn" type="button">+ Adicionar</button><div style="clear:both"></div><div id="discipline-detail"></div>
 </section>
 
@@ -675,6 +766,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <form id="task-form"><div class="row"><div><label>Tarefa *<input name="title" required placeholder="Ex.: Revisar capítulo 3"></label></div><div><label>Disciplina<select name="disciplineId" id="task-disc"></select></label></div></div><div class="row"><div><label>Data / prazo<input name="due" type="date"></label></div><div><label>Prioridade<select name="priority"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></label></div></div><div class="row"><div><label>Meta (quantidade)<input name="goalQty" type="number" min="0" placeholder="Ex.: 20"></label></div><div><label>Unidade<select name="goalUnit"><option>páginas</option><option>slides</option><option>capítulos</option><option>assuntos</option><option>questões</option></select></label></div></div><label>Observações<textarea name="notes" rows="2"></textarea></label><button class="btn" type="submit">Adicionar tarefa</button></form></div>
 <div class="card" style="margin-top:14px"><h3>Check-in semanal / mensal</h3><p>Registre o que foi concluído, o que ficou pendente e as dificuldades. As respostas alimentam as sugestões do próximo planejamento.</p><div id="checkins-list"></div>
 <form id="checkin-form"><div class="row"><div><label>Tipo<select name="type"><option>Semanal</option><option>Mensal</option></select></label></div><div><label>Data<input name="date" type="date"></label></div></div><label>O que foi concluído<textarea name="done" rows="2" required></textarea></label><label>O que ficou pendente<textarea name="pending" rows="2"></textarea></label><label>Dificuldades<textarea name="difficulties" rows="2"></textarea></label><label>O que precisa reorganizar<textarea name="reorg" rows="2"></textarea></label><button class="btn" type="submit">Salvar check-in</button></form></div>
+<button class="btn fab-add" id="agenda-add-btn" type="button">+ Adicionar</button>
 </section>
 
 <section class="view" id="view-biblioteca" aria-label="Biblioteca e caderno digital">
@@ -682,8 +774,8 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><select id="lib-filter-disc" style="flex:1;min-width:160px"></select><select id="lib-filter-type" style="flex:1;min-width:160px"><option value="">Todos os tipos</option><option>original</option><option>resumo</option><option>anotacao</option><option>ia</option></select><input id="lib-search" placeholder="Buscar por nome ou assunto" style="flex:2;min-width:180px"></div>
 <form id="file-form"><label>Enviar arquivo (PDF, apresentação, documento, imagem)<input name="file" type="file" required></label><div class="row"><div><label>Disciplina<select name="disciplineId" id="file-disc"></select></label></div><div><label>Assunto<input name="subject" placeholder="Ex.: Sistema nervoso"></label></div></div><div class="row"><div><label>Tipo<select name="kind"><option value="original">Material original</option><option value="resumo">Resumo próprio</option><option value="anotacao">Anotação</option><option value="ia">Documento da IA</option></select></label></div><div><label>Favorito <select name="favorite"><option value="no">Não</option><option value="yes">Sim</option></select></label></div></div><button class="btn" type="submit">Salvar na biblioteca</button></form><div id="files-list"></div></div>
 <div class="card" style="margin-top:14px"><h3>Caderno digital</h3><div style="display:flex;gap:8px"><input id="note-search" placeholder="Buscar nos seus textos…"><button class="btn secondary small" id="note-search-btn" type="button">Buscar</button></div><div id="notes-list"></div>
-<form id="note-form"><div class="row"><div><label>Título *<input name="title" required></label></div><div><label>Disciplina<select name="disciplineId" id="note-disc"></select></label></div></div><div class="row"><div><label>Assunto<input name="subject"></label></div><div><label>Período<select name="periodId" id="note-period"></select></label></div></div><label>Texto<textarea name="body" rows="6" required placeholder="Escreva seu resumo, esquema ou anotação…"></textarea></label><button class="btn" type="submit">Salvar documento</button> <button class="btn ghost" type="button" id="summarize-btn">Resumir com ajudante local</button></form>
-<div id="summary-result" class="notice hidden"></div></div>
+<form id="note-form"><div class="row"><div><label>Título *<input name="title" required></label></div><div><label>Disciplina<select name="disciplineId" id="note-disc"></select></label></div></div><div class="row"><div><label>Assunto<input name="subject"></label></div><div><label>Período<select name="periodId" id="note-period"></select></label></div></div><label>Texto<textarea name="body" rows="6" required placeholder="Escreva seu resumo, esquema ou anotação…"></textarea></label><button class="btn" type="submit">Salvar documento</button> <button class="btn ghost" type="button" id="summarize-btn">Resumir com ajudante local</button><div id="summary-result" class="notice hidden"></div></form></div>
+<button class="btn fab-add" id="bib-add-btn" type="button">+ Adicionar</button>
 </section>
 
 <section class="view" id="view-estudos" aria-label="Central de estudos">
@@ -691,22 +783,30 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <form id="question-form"><div class="row"><div><label>Disciplina<select name="disciplineId" id="q-disc"></select></label></div><div><label>Assunto<input name="subject" required></label></div></div><label>Enunciado *<textarea name="statement" rows="3" required></textarea></label><div class="row"><div><label>Tipo<select name="qtype"><option value="objetiva">Objetiva</option><option value="discursiva">Discursiva</option></select></label></div><div><label>Dificuldade<select name="difficulty"><option>fácil</option><option selected>média</option><option>difícil</option><option>muito difícil</option></select></label></div></div><label>Alternativas (objetiva — uma por linha)<textarea name="options" rows="4" placeholder="Alternativa A&#10;Alternativa B&#10;Alternativa C"></textarea></label><div class="row"><div><label>Índice da correta (0 = primeira)<input name="correctIndex" type="number" min="0" value="0"></label></div><div><label>Conceitos-chave (discursiva — separados por vírgula)<input name="concepts" placeholder="conceito 1, conceito 2"></label></div></div><label>Se errar, tipo de erro (opcional)<select name="errorType"><option value="">Não classificar agora</option><option>Conceito</option><option>Interpretação</option><option>Chute</option><option>Tempo</option><option>Conta</option></select></label><label>Explicação / gabarito<textarea name="explanation" rows="2"></textarea></label><button class="btn" type="submit">Salvar questão</button></form></div>
 <div class="card" style="margin-top:14px"><h3>Montar simulado</h3><form id="quiz-form"><div class="row"><div><label>Quantidade de questões<input name="count" type="number" min="1" max="50" value="5" required></label></div><div><label>Duração (minutos)<input name="duration" type="number" min="1" value="30" required></label></div></div><div class="row"><div><label>Dificuldade<select name="difficulty"><option value="">Qualquer</option><option>fácil</option><option>média</option><option>difícil</option><option>muito difícil</option></select></label></div><div><label>Tipo<select name="qtype"><option value="">Misto</option><option value="objetiva">Objetivas</option><option value="discursiva">Discursivas</option></select></label></div></div><div class="row"><div><label>Disciplina<select name="disciplineId" id="quiz-disc"></select></label></div><div><label>Conteúdo / assunto<input name="subject" placeholder="Opcional"></label></div></div><button class="btn" type="submit">Iniciar simulado</button></form><div id="quiz-area"></div><div id="quiz-history"></div></div>
 <div class="card" style="margin-top:14px"><h3>Revisão de questões erradas</h3><p>Questões que você errou em simulados aparecem aqui para refazer. Sem culpa — é só um padrão pra melhorar: conceito, interpretação, chute, tempo ou conta.</p><div id="error-type-summary"></div><div id="wrong-review"></div></div>
+<button class="btn fab-add" id="estudos-add-btn" type="button">+ Adicionar</button>
 </section>
 
 <section class="view" id="view-chat" aria-label="Chat com IA">
-<div class="card"><div class="chat-mode-tabs" id="chat-mode-tabs" role="tablist"><button type="button" data-chat-mode="materiais" class="active">Materiais</button><button type="button" data-chat-mode="geral">Geral</button><button type="button" data-chat-mode="combinado">Combinado</button></div><div class="notice"><strong>Assistente local — não é uma IA externa.</strong> Esta versão estática não tem servidor nem chave de API. O assistente responde a partir dos seus textos e materiais salvos, com modelos locais, e avisa quando não encontra a informação. Ele nunca inventa conteúdo dos seus materiais. Em Configurações você poderá conectar uma API no futuro.</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="chat-mode" class="hidden" aria-label="Modo do assistente"><option value="materiais">Baseado nos meus materiais</option><option value="geral">Conhecimento geral</option><option value="combinado">Combinado</option></select><select id="chat-disc" style="max-width:260px"></select><button class="btn secondary small" id="new-chat-btn" type="button">Nova conversa</button></div>
-<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap" id="chat-tools"></div>
-<div class="chat-box" id="chat-box" style="margin-top:10px"></div>
+<div class="chat-head-row"><div class="chat-mode-tabs" id="chat-mode-tabs" role="tablist"><button type="button" data-chat-mode="materiais" class="active">Materiais</button><button type="button" data-chat-mode="geral">Geral</button><button type="button" data-chat-mode="combinado">Combinado</button></div><button class="icon-circle" id="chat-history-btn" type="button" aria-label="Histórico de conversas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button></div>
+<p class="local-note">Assistente local — responde dos seus materiais e avisa quando não encontra.</p>
+<div class="chat-box" id="chat-box"></div>
 <form id="chat-form" class="chat-input-row"><input name="message" placeholder="Escreva sua pergunta…" required aria-label="Escreva sua pergunta"><button class="chat-send" type="submit" aria-label="Enviar pergunta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
-<label style="margin-top:10px;display:block">Anexar arquivo ao chat (fica na Biblioteca)<input type="file" id="chat-file"></label>
-<div id="chat-history" style="margin-top:12px"></div></div>
+<button class="link-btn chat-options-link" id="chat-options-btn" type="button">Opções da conversa</button>
+<div class="sheet-wrap hidden" id="sheet-chat-options" role="dialog" aria-modal="true" aria-label="Opções da conversa"><div class="sheet-box"><div class="sheet-grip"></div><button class="sheet-x" type="button" data-close-sheet="sheet-chat-options" aria-label="Fechar">×</button><h3 class="sheet-title">Opções da conversa</h3><p class="sheet-sub">Assistente local, sem servidor nem chave de API. Ele nunca inventa conteúdo dos seus materiais.</p>
+<select id="chat-mode" class="hidden" aria-label="Modo do assistente"><option value="materiais">Baseado nos meus materiais</option><option value="geral">Conhecimento geral</option><option value="combinado">Combinado</option></select>
+<label>Disciplina<select id="chat-disc"></select></label>
+<div class="chat-tools" id="chat-tools"></div>
+<button class="btn secondary" id="new-chat-btn" type="button" style="width:100%;margin:12px 0">Nova conversa</button>
+<label>Anexar arquivo ao chat (fica na Biblioteca)<input type="file" id="chat-file"></label>
+</div></div>
+<div class="sheet-wrap hidden" id="sheet-chat-history" role="dialog" aria-modal="true" aria-label="Histórico de conversas"><div class="sheet-box"><div class="sheet-grip"></div><button class="sheet-x" type="button" data-close-sheet="sheet-chat-history" aria-label="Fechar">×</button><h3 class="sheet-title">Histórico</h3><p class="sheet-sub">Toque numa conversa para retomar.</p><div id="chat-history"></div></div></div>
 </section>
 
 <section class="view" id="view-desempenho" aria-label="Desempenho">
 <div class="card"><h3>Conteúdos e domínio</h3><p>Regra: um conteúdo só é marcado como <strong>Dominado</strong> automaticamente após <strong>3 acertos consistentes</strong> em questões/simulados — um único acerto não basta. Você pode sempre atualizar manualmente.</p><div id="contents-list"></div>
 <form id="content-form"><div class="row"><div><label>Conteúdo *<input name="title" required placeholder="Ex.: Ciclo cardíaco"></label></div><div><label>Disciplina<select name="disciplineId" id="content-disc"></select></label></div></div><div class="row"><div><label>Status<select name="status"><option>Em desenvolvimento</option><option>Precisa de revisão</option><option>Dominado</option></select></label></div><div><label>Acertos registrados<input name="correct" type="number" min="0" value="0"></label></div></div><button class="btn" type="submit">Salvar conteúdo</button></form></div>
 <div class="card" style="margin-top:14px"><h3>Evolução</h3><div id="perf-charts"></div><div id="perf-recommendations" class="notice"></div></div>
+<button class="btn fab-add" id="desempenho-add-btn" type="button">+ Adicionar</button>
 </section>
 
 <section class="view" id="view-horas" aria-label="Horas complementares">
@@ -715,29 +815,46 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <h4>Registrar atividade</h4><form id="hour-form"><div class="row"><div><label>Nome *<input name="name" required></label></div><div><label>Instituição<input name="institution"></label></div></div><div class="row"><div><label>Carga horária *<input name="hours" type="number" min="0" step="0.5" required></label></div><div><label>Data<input name="date" type="date"></label></div></div><div class="row"><div><label>Categoria<select name="category" id="hour-cat"></select></label></div><div><label>Status<select name="status"><option>Concluído, aguardando envio</option><option>Enviado para validação</option><option>Validado pela instituição</option><option>Não aceito</option></select></label></div></div><label>Certificado (nome do arquivo / link)<input name="cert"></label><button class="btn" type="submit">Salvar atividade</button></form><div id="hours-list"></div></div>
 <div class="card" style="margin-top:14px"><h3>Lista de interesse — cursos que desejo fazer</h3><p>Estes itens <strong>não contam</strong> como horas concluídas.</p><form id="wish-form"><div class="row"><div><label>Nome *<input name="name" required></label></div><div><label>Instituição<input name="institution"></label></div></div><div class="row"><div><label>Carga horária<input name="hours" type="number" min="0" step="0.5"></label></div><div><label>Link<input name="link" type="url" placeholder="https://…"></label></div></div><label>Status<select name="status"><option>Quero fazer</option><option>Inscrita</option><option>Em andamento</option></select></label><button class="btn" type="submit">Adicionar à lista</button></form><div id="wish-list"></div></div>
 <div class="card" style="margin-top:14px"><h3>Metas</h3><div id="goals-list"></div><form id="goal-form"><div class="row"><div><label>Título *<input name="title" required></label></div><div><label>Categoria<input name="category" placeholder="Ex.: Estudo, Nota, Leitura"></label></div></div><div class="row"><div><label>Periodicidade<select name="period"><option>Diária</option><option>Semanal</option><option>Mensal</option><option>Semestral</option><option>Anual</option></select></label></div><div><label>Prazo<input name="deadline" type="date"></label></div></div><div class="row"><div><label>Disciplina<select name="disciplineId" id="goal-disc"></select></label></div><div><label>Prioridade<select name="priority"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></label></div></div><div class="row"><div><label>Progresso (%)<input name="progress" type="number" min="0" max="100" value="0"></label></div><div><label>Descrição<input name="desc"></label></div></div><button class="btn" type="submit">Salvar meta</button></form></div>
+<button class="btn fab-add" id="horas-add-btn" type="button">+ Adicionar</button>
 </section>
 <section class="view" id="view-foco" aria-label="Foco">
 <div class="focus-ring-wrap">
-<svg class="focus-ring" viewBox="0 0 220 220" role="img" aria-label="Anel de progresso do foco"><circle class="track" cx="110" cy="110" r="96"></circle><circle class="prog" id="focus-ring-prog" cx="110" cy="110" r="96"></circle><text class="focus-ring-time" id="focus-ring-time" x="110" y="112" text-anchor="middle">40:00</text><text class="focus-ring-sub" id="focus-ring-sub" x="110" y="140" text-anchor="middle">Foco · 40/10</text></svg>
+<svg class="focus-ring" id="focus-ring" viewBox="0 0 220 220" role="img" aria-label="Anel de progresso do foco — toque para começar"><circle class="track" cx="110" cy="110" r="96"></circle><circle class="prog" id="focus-ring-prog" cx="110" cy="110" r="96"></circle><text class="focus-ring-time" id="focus-ring-time" x="110" y="112" text-anchor="middle">40:00</text><text class="focus-ring-sub" id="focus-ring-sub" x="110" y="140" text-anchor="middle">Foco · restam 40 min</text></svg>
 </div>
 <div class="tabs" id="focus-mode-tabs"><button type="button" data-focus-mode="4010" class="active">40 / 10</button><button type="button" data-focus-mode="25">25:00</button><button type="button" data-focus-mode="cronometro">Cronômetro</button></div>
-<div class="focus-now" style="margin-top:14px"><small>Estudando agora</small><div id="focus-now-name"><strong>Escolha uma disciplina abaixo</strong></div></div>
-<div class="card" style="margin-top:14px"><h3>Seu foco</h3><div class="focus-4010"><div class="focus-mode-label" id="focus-mode-label">Momento de foco · 40/10</div><p class="muted" style="text-align:center;margin:8px 0 0">40 minutos de foco, 10 de pausa, troca automática. Celular longe, só você e o material.</p><button class="btn" id="focus-4010-start" type="button" style="margin-top:12px">Começar foco 40/10</button></div><div class="timer-big" id="focus-display">25:00</div><p class="muted" style="text-align:center">Sem método imposto — ajuste o tempo como quiser, ou use o 40/10 acima.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><input id="focus-minutes" type="number" min="1" max="180" value="25" style="max-width:120px"><select id="focus-disc" style="max-width:220px"></select><button class="btn" id="focus-start" type="button">Começar</button><button class="btn secondary" id="focus-pause" type="button">Pausar</button><button class="btn ghost" id="focus-reset" type="button">Reiniciar</button></div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap"><button class="btn secondary small" id="stopwatch-btn" type="button">Cronômetro: iniciar / parar</button><span class="chip" id="stopwatch-display">00:00</span></div><div id="focus-history" style="margin-top:12px"></div></div>
+<div class="focus-actions"><button class="btn" id="focus-pause" type="button">Pausar</button><button class="btn secondary" id="focus-reset" type="button">Reiniciar</button></div>
+<div class="focus-now"><small>Estudando agora</small><div id="focus-now-name"><strong>Escolha uma disciplina</strong></div><select id="focus-disc" aria-label="Disciplina do foco"></select></div>
+<button class="link-btn chat-options-link" id="focus-options-btn" type="button">Mais opções de foco</button>
+<div class="sheet-wrap hidden" id="sheet-focus-options" role="dialog" aria-modal="true" aria-label="Mais opções de foco"><div class="sheet-box"><div class="sheet-grip"></div><button class="sheet-x" type="button" data-close-sheet="sheet-focus-options" aria-label="Fechar">×</button><h3 class="sheet-title">Mais opções de foco</h3><p class="sheet-sub">Sem método imposto — ajuste como quiser.</p>
+<div class="focus-mode-label" id="focus-mode-label">Momento de foco · 40/10</div>
+<button class="btn" id="focus-4010-start" type="button" style="width:100%;margin:12px 0">Começar foco 40/10</button>
+<label>Tempo livre (minutos)<input id="focus-minutes" type="number" min="1" max="180" value="25"></label>
+<div class="timer-big" id="focus-display">25:00</div>
+<button class="btn secondary" id="focus-start" type="button" style="width:100%">Começar tempo livre</button>
+<button class="btn ghost" id="stopwatch-btn" type="button" style="width:100%;margin-top:10px">Cronômetro: iniciar / parar</button>
+<p style="text-align:center"><span class="chip" id="stopwatch-display">00:00</span></p>
+<div id="focus-history"></div>
+</div></div>
 </section>
 <section class="view" id="view-mais" aria-label="Mais">
 <div id="mais-profile"></div>
 <nav id="mais-list" aria-label="Todas as áreas"></nav>
 </section>
 <section class="view" id="view-config" aria-label="Configurações">
-<div class="card"><h3>Perfil</h3><form id="profile-form"><div class="row"><div><label>Nome de exibição<input name="name"></label></div><div><label>E-mail<input name="email" type="email"></label></div></div><div class="row"><div><label>Curso<input name="course"></label></div><div><label>Instituição<input name="institution"></label></div></div><div class="row"><div><label>Período atual<select name="currentPeriodId" id="profile-period"></select></label></div><div><label>Foto de perfil (opcional)<input name="photo" type="file" accept="image/*"></label></div></div><div id="photo-preview"></div><button class="btn" type="submit">Salvar perfil</button></form></div>
-<div class="card" style="margin-top:14px"><h3>Tema e notificações</h3><label>Tema<select id="theme-select"><option value="light">Claro — creme e lilás</option><option value="dark">Escuro — ameixa e roxo profundo</option><option value="auto">Automático — segue o celular</option></select></label>
-<form id="notif-form"><label><input type="checkbox" name="attendance" style="width:auto"> Lembrete para registrar frequência após as aulas</label><label><input type="checkbox" name="exams" style="width:auto"> Provas e trabalhos</label><label><input type="checkbox" name="tasks" style="width:auto"> Tarefas pendentes</label><label><input type="checkbox" name="reviews" style="width:auto"> Revisões</label><label><input type="checkbox" name="checkins" style="width:auto"> Check-ins</label><label><input type="checkbox" name="goals" style="width:auto"> Metas</label><div class="row"><div><label>Horário dos lembretes<input name="time" type="time" value="08:00"></label></div><div><label>Silêncio (início)<input name="quietStart" type="time" value="22:00"></label></div></div><button class="btn" type="submit">Salvar notificações</button> <button class="btn ghost" type="button" id="notify-perm-btn">Ativar notificações do navegador</button></form><div id="daily-summary" class="notice"></div></div>
+<nav id="config-list" aria-label="Configurações">
+<button type="button" class="mais-row" data-open-sheet="profile-form"><span><strong>Perfil</strong><small>Nome, curso e instituição</small></span><span class="chev">›</span></button>
+<button type="button" class="mais-row" data-open-sheet="notif-form"><span><strong>Tema e notificações</strong><small>Claro, escuro ou automático</small></span><span class="chev">›</span></button>
+<button type="button" class="mais-row" data-open-sheet="ai-form"><span><strong>Assistente / IA</strong><small>Configuração futura</small></span><span class="chev">›</span></button>
+<button type="button" class="mais-row" data-open-sheet="pin-form"><span><strong>Segurança, backup e dados</strong><small>PIN, exportar, importar, testar salvamento</small></span><span class="chev">›</span></button>
+</nav>
+<div class="card"><h3>Perfil</h3><form id="profile-form"><div class="row"><div><label>Nome de exibição<input name="name"></label></div><div><label>E-mail<input name="email" type="email"></label></div></div><div class="row"><div><label>Curso<input name="course"></label></div><div><label>Instituição<input name="institution"></label></div></div><div class="row"><div><label>Período atual<select name="currentPeriodId" id="profile-period"></select></label></div><div><label>Foto de perfil (opcional)<input name="photo" type="file" accept="image/*"></label></div></div><div id="photo-preview"></div><button class="btn" type="submit" style="width:100%">Salvar perfil</button></form></div>
+<div class="card" style="margin-top:14px"><h3>Tema e notificações</h3><form id="notif-form"><label>Tema<select id="theme-select"><option value="light">Claro — creme e lilás</option><option value="dark">Escuro — ameixa e roxo profundo</option><option value="auto">Automático — segue o celular</option></select></label><label><input type="checkbox" name="attendance" style="width:auto"> Lembrete para registrar frequência após as aulas</label><label><input type="checkbox" name="exams" style="width:auto"> Provas e trabalhos</label><label><input type="checkbox" name="tasks" style="width:auto"> Tarefas pendentes</label><label><input type="checkbox" name="reviews" style="width:auto"> Revisões</label><label><input type="checkbox" name="checkins" style="width:auto"> Check-ins</label><label><input type="checkbox" name="goals" style="width:auto"> Metas</label><div class="row"><div><label>Horário dos lembretes<input name="time" type="time" value="08:00"></label></div><div><label>Silêncio (início)<input name="quietStart" type="time" value="22:00"></label></div></div><button class="btn" type="submit">Salvar notificações</button> <button class="btn ghost" type="button" id="notify-perm-btn">Ativar notificações do navegador</button><div id="daily-summary" class="notice"></div></form></div>
 <div class="card" style="margin-top:14px"><h3>Assistente / IA — configuração futura</h3><p>Sem servidor, não há IA externa aqui. Quando quiser conectar uma API no futuro, configure abaixo. <strong>Nunca cole uma chave neste repositório nem envie o arquivo de backup com ela.</strong></p><form id="ai-form"><label>Provedor / endpoint (opcional)<input name="endpoint" placeholder="https://api.exemplo.com/v1"></label><label>Chave de API (fica só neste aparelho, no backup local)<input name="apiKey" type="password" autocomplete="off" placeholder="Deixe em branco por enquanto"></label><label><input type="checkbox" name="allowMaterials" style="width:auto"> Assistente pode usar meus materiais, resumos e histórico de simulados</label><button class="btn" type="submit">Salvar configuração da IA</button></form></div>
 <div class="card" style="margin-top:14px"><h3>Segurança, backup e dados</h3><div class="notice"><strong>Sobre segurança (leia):</strong> não há cadastro/login com servidor, recuperação de senha nem sincronização entre aparelhos nesta versão estática. Os dados ficam só neste navegador/aparelho. A sincronização entre aparelhos é feita por exportar/importar o arquivo de backup. O bloqueio por PIN abaixo é apenas local, neste aparelho — não é segurança de servidor.</div>
-<form id="pin-form"><label>PIN local (4 dígitos, opcional)<input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></label><button class="btn" type="submit">Salvar PIN</button></form>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="export-btn" type="button">Exportar backup (JSON)</button><button class="btn secondary" id="save-test-btn" type="button">Testar salvamento</button><label class="btn secondary" style="cursor:pointer">Importar backup<input type="file" id="import-file" accept="application/json" class="hidden"></label><button class="btn danger" id="delete-all-btn" type="button">Excluir todos os dados</button></div>
+<form id="pin-form"><label>PIN local (4 dígitos, opcional)<input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></label><button class="btn" type="submit" style="width:100%">Salvar PIN</button>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button class="btn" id="export-btn" type="button">Exportar backup (JSON)</button><button class="btn secondary" id="save-test-btn" type="button">Testar salvamento</button><label class="btn secondary" style="cursor:pointer">Importar backup<input type="file" id="import-file" accept="application/json" class="hidden"></label><button class="btn ghost destructive-text" id="delete-all-btn" type="button">Excluir todos os dados</button></div>
 <p class="muted">Exportação inclui períodos, disciplinas, frequência, notas, tarefas, caderno, questões, chats, metas, horas e sessões. Arquivos da biblioteca são exportados como metadados; o conteúdo fica no IndexedDB deste aparelho.</p>
-<div id="storage-info" class="muted"></div><div id="save-test-result" class="muted" style="margin-top:6px"></div></div>
+<div id="storage-info" class="muted"></div><div id="save-test-result" class="muted" style="margin-top:6px"></div></form></div>
 </section>
 </main>
 </div>
@@ -755,5 +872,5 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 </div>
 <div id="modal-root"></div><div id="toast-root"></div>
 <div id="setup-root"></div>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body></html>
