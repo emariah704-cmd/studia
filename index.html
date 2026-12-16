@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8062A5">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Studia">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <style id="inline-css">
 /* Studia — visual Lovable-like. Paleta: creme #F4EBDD, lilás #B9A0D8, roxo #8062A5, lavanda #E5D9F0.
    Mobile-first, coluna única centralizada, cartões brancos, cantos generosos, estados vazios desenhados. */
@@ -412,9 +412,190 @@ input[type="checkbox"]{width:24px;height:24px;accent-color:var(--purple);vertica
 .drawer-item svg{color:var(--muted)}
 .drawer-item.active{color:var(--purple-d)}
 
-
 .hoje-card{background:var(--card);color:var(--text);min-height:120px}
 .hoje-card h3,.hoje-card strong{color:var(--text)}
+
+/* ===== v10 · PDF idêntico: prévia visual + vida acadêmica ===== */
+:root{--bg:#F4EBDD;--cream:#F4EBDD;--bg2:#FFFDF8;--card:#FFFDF8;--lav:#E5D9F0;--lilac:#B9A0D8;--purple:#8062A5;--purple-d:#5D437D;--purple-soft:#EFE7F7;--text:#3D2C4E;--muted:#7A6B8A;--muted2:#9A8BAD;--border:#EADFCB;--border-soft:#EFE3D2;--radius:18px;--radius-sm:14px;--serif:Lora,Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--shadow:0 1px 2px rgba(61,44,78,.04),0 10px 28px rgba(128,98,165,.07)}
+[data-theme="dark"]{--bg:#1E1626;--cream:#1E1626;--bg2:#2A2138;--card:#2A2138;--lav:#3D2E52;--lilac:#B9A0D8;--purple:#B9A0D8;--purple-d:#E5D9F0;--purple-soft:#342747;--text:#F4EBDD;--muted:#C9B8D9;--muted2:#A995BE;--border:#3D2E52;--border-soft:#342747;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.28)}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:16px}
+.main{max-width:640px;margin:0 auto;padding:0 18px calc(112px + env(safe-area-inset-bottom))}
+.app-header{background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:0;padding:14px 18px 6px}
+.brand-mark-text{font-family:var(--serif);color:var(--purple)}
+[data-theme="dark"] .brand-mark-text{color:var(--lilac)}
+.search-pill{background:var(--lav);border:0;border-radius:999px}
+.search-pill input{background:transparent}
+.view-header{padding:14px 0 10px}
+.page-eyebrow{display:block;color:var(--muted);font-size:14px;margin-bottom:2px}
+.view-header h1{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.12;margin:0}
+.view-header p{color:var(--muted);font-size:15px;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--border-soft);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin:14px 0}
+.card h3{font-family:var(--serif);font-size:21px;font-weight:600}
+.btn{min-height:48px;border-radius:14px;padding:13px 20px;font-weight:700;background:var(--purple);color:#fff}
+[data-theme="dark"] .btn{background:var(--lilac);color:#1E1626}
+.btn.secondary{background:var(--lav);color:var(--purple-d);box-shadow:none}
+[data-theme="dark"] .btn.secondary{background:#3D2E52;color:#E5D9F0}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn.small{min-height:44px}
+input,select,textarea{min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);padding:12px 14px;font-size:16px}
+label{font-size:14px;font-weight:700;color:var(--text)}
+.tabs{display:flex;background:var(--lav);border-radius:14px;padding:4px;gap:4px}
+.tabs button{flex:1;min-height:44px;border:0;background:transparent;border-radius:11px;color:var(--purple-d);font-weight:700;padding:10px 8px}
+.tabs button.active{background:var(--purple);color:#fff}
+[data-theme="dark"] .tabs{background:#342747}[data-theme="dark"] .tabs button{color:#C9B8D9}[data-theme="dark"] .tabs button.active{background:var(--lilac);color:#1E1626}
+.bottomnav{background:var(--card);border-top:1px solid var(--border-soft);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.bottomnav button{font-size:12px;color:var(--muted);border-radius:999px;padding:7px 2px;gap:3px}
+.bottomnav button svg{width:23px;height:23px;stroke-width:1.8}
+.bottomnav button.active{background:var(--lav);color:var(--purple-d)}
+[data-theme="dark"] .bottomnav button.active{background:#3D2E52;color:#E5D9F0}
+/* Início enxuto (PDF) */
+.greeting{padding:12px 0 4px}
+.date-line{font-size:14px;color:var(--muted)}
+.greet-actions select{max-width:150px;min-height:40px;font-size:13px}
+.greet-title{font-family:var(--serif);font-size:36px;font-weight:600;margin:4px 0 2px}
+.greet-sub{color:var(--muted);font-size:16px;margin:0}
+.dash-focus{background:linear-gradient(150deg,#8A6DB0,#8062A5);color:#fff;border-radius:18px;padding:20px;margin:18px 0 14px;box-shadow:var(--shadow)}
+.dash-focus .eyebrow{font-size:13px;opacity:.92}
+.dash-focus-time{font-family:var(--serif);font-size:44px;line-height:1.1;margin:6px 0 14px}
+.dash-focus .btn{background:#FFFDF8;color:#5D437D;border-radius:12px;min-width:150px;justify-content:flex-start}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.stat-card{background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:14px 12px;min-height:86px;box-shadow:var(--shadow)}
+.stat-value{font-family:var(--serif);font-size:27px;color:var(--purple);line-height:1.1}
+[data-theme="dark"] .stat-value{color:var(--lilac)}
+.stat-label{font-size:13px;color:var(--muted)}
+.stat-sub{font-size:12px;color:var(--muted)}
+.hoje-card{background:var(--card);color:var(--text);border-radius:18px}
+.hoje-head h3{font-family:var(--serif);font-size:21px}
+.hoje-item{align-items:center}
+.hoje-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.priority-pill{margin-left:auto;background:var(--lav);color:var(--purple-d);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+[data-theme="dark"] .priority-pill{background:#3D2E52;color:#E5D9F0}
+.dash-extra{display:none!important}
+/* Disciplinas (PDF) */
+.disc-card{border-left:0!important;border-radius:18px!important;padding:18px 20px;position:relative}
+.disc-card .disc-bar{position:absolute;left:14px;top:18px;bottom:18px;width:5px;border-radius:999px}
+.disc-main{margin-left:16px}
+.disc-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.disc-name{font-size:17px;font-weight:800;line-height:1.3}
+.disc-grade{text-align:right;flex-shrink:0}
+.disc-grade small{display:block;color:var(--muted);font-size:12px}
+.disc-grade strong{font-family:var(--serif);font-size:21px;color:var(--purple);font-weight:600}
+[data-theme="dark"] .disc-grade strong{color:var(--lilac)}
+.disc-freq-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:12px}
+.disc-freq-row strong{color:var(--text)}
+/* Vida acadêmica guiada (PDF 2) */
+.guided-empty{text-align:center;padding:10px 4px}
+.guided-book{width:92px;height:92px;border-radius:50%;background:var(--lav);color:var(--purple);display:flex;align-items:center;justify-content:center;margin:14px auto}
+.guided-book svg{width:46px;height:46px;stroke-width:1.5}
+.guided-empty h3{font-family:var(--serif);font-size:27px;line-height:1.2;margin:8px 0 4px}
+.guided-step{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:16px;margin:10px 0;box-shadow:var(--shadow)}
+.guided-step.first{border-color:var(--lilac)}
+.guided-num{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--lilac);color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.guided-step.first .guided-num{background:var(--purple);color:#fff;border-color:var(--purple)}
+.period-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.period-chip{min-height:44px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:10px 18px;font-weight:800}
+.period-chip.active{background:var(--purple);border-color:var(--purple);color:#fff}
+[data-theme="dark"] .period-chip.active{background:var(--lilac);color:#1E1626}
+.period-chip.new{border-style:dashed;color:var(--purple);background:transparent}
+.period-summary{background:linear-gradient(150deg,#8A6DB0,#8062A5);color:#fff;border-radius:18px;padding:20px;margin:0 0 16px;box-shadow:var(--shadow)}
+.period-summary small{opacity:.9}
+.period-summary h3{font-family:var(--serif);font-size:25px;color:#fff;margin:2px 0}
+.period-summary .atual{float:right;background:rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800}
+.period-nums{display:flex;gap:38px;margin-top:16px}
+.period-nums strong{font-family:var(--serif);font-size:25px;display:block;line-height:1.1}
+.period-nums span{font-size:13px;opacity:.92}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px}
+.section-head h3{font-family:var(--serif);font-size:22px;margin:0}
+.fab-add{position:sticky;bottom:96px;float:right;z-index:5;border-radius:999px;box-shadow:0 12px 28px rgba(93,67,125,.35)}
+/* Folha que sobe (bottom sheet) */
+.sheet-wrap{position:fixed;inset:0;z-index:80;background:rgba(30,22,38,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap.hidden{display:none!important}
+.sheet-box{background:var(--bg);color:var(--text);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(30,22,38,.3)}
+.sheet-grip{width:44px;height:5px;border-radius:999px;background:var(--lilac);margin:0 auto 14px}
+.sheet-title{font-family:var(--serif);font-size:27px;margin:0 0 4px}
+.sheet-sub{color:var(--muted);margin:0 0 14px}
+.sheet-close{float:right}
+.day-chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.day-chip{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800}
+.day-chip.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+.color-swatches{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
+.swatch.on{border-color:var(--purple-d);outline:2px solid var(--card);outline-offset:-5px}
+.criteria-row{display:grid;grid-template-columns:1fr 96px;gap:10px;margin:8px 0}
+/* Agenda / Calendário (PDF) */
+.agenda-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:16px 0}
+.agenda-day{background:var(--card);border:1px solid var(--border-soft);border-radius:14px;padding:10px 2px;text-align:center;color:var(--muted);min-height:64px}
+.agenda-day small{display:block;font-size:12px;font-weight:700}
+.agenda-day strong{font-size:17px;color:var(--text)}
+.agenda-day.today{background:var(--purple);color:#fff;border-color:var(--purple)}
+.agenda-day.today strong{color:#fff}
+[data-theme="dark"] .agenda-day.today{background:var(--lilac);color:#1E1626}
+[data-theme="dark"] .agenda-day.today strong{color:#1E1626}
+.agenda-row{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:stretch;margin:10px 0}
+.agenda-time{color:var(--muted);font-size:13px;padding-top:16px}
+.agenda-block{border-radius:14px;padding:14px 16px;border-left:5px solid var(--lilac);background:var(--purple-soft);font-weight:700}
+.agenda-block small{display:block;font-weight:400;color:var(--muted)}
+/* Foco (PDF) */
+.focus-ring-wrap{text-align:center;padding:12px 0 4px}
+.focus-ring{width:248px;height:248px;max-width:78vw}
+.focus-ring .track{stroke:var(--lav);fill:none;stroke-width:13}
+.focus-ring .prog{stroke:var(--purple);fill:none;stroke-width:13;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .5s}
+[data-theme="dark"] .focus-ring .track{stroke:#342747}
+[data-theme="dark"] .focus-ring .prog{stroke:var(--lilac)}
+.focus-ring-time{font-family:var(--serif);font-size:52px;fill:var(--text)}
+.focus-ring-sub{font-size:14px;fill:var(--muted)}
+.focus-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.focus-now{background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.focus-now small{color:var(--muted)}
+/* Assistente (PDF) */
+.chat-mode-tabs{display:flex;background:var(--lav);border-radius:14px;padding:4px;gap:4px;margin:8px 0 16px}
+.chat-mode-tabs button{flex:1;min-height:46px;border:0;background:transparent;border-radius:11px;color:var(--purple-d);font-weight:800}
+.chat-mode-tabs button.active{background:var(--purple);color:#fff}
+[data-theme="dark"] .chat-mode-tabs{background:#342747}
+[data-theme="dark"] .chat-mode-tabs button{color:#C9B8D9}
+[data-theme="dark"] .chat-mode-tabs button.active{background:var(--lilac);color:#1E1626}
+.chat-box{background:transparent;border:0;padding:4px 0;min-height:240px}
+.msg{max-width:86%;border-radius:16px;padding:14px 16px;margin:10px 0;font-size:16px;line-height:1.5;white-space:pre-wrap}
+.msg.user{margin-left:auto;background:var(--purple);color:#fff;border-radius:16px}
+[data-theme="dark"] .msg.user{background:#5D437D;color:#fff}
+.msg.ai{background:var(--card);color:var(--text);border:1px solid var(--border-soft);border-radius:16px}
+.msg .source-label{display:block;margin-top:8px;font-size:13px;color:var(--purple)}
+[data-theme="dark"] .msg .source-label{color:var(--lilac)}
+.chat-input-row{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--border-soft);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:var(--shadow)}
+.chat-input-row input{border:0;background:transparent;min-height:44px;padding:8px 0;flex:1}
+.chat-send{width:48px;height:48px;border-radius:50%;border:0;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-send svg{width:20px;height:20px}
+.local-note{color:var(--muted);font-size:13px;margin:10px 2px}
+/* Evolução / Horas / Metas (PDF) */
+.hours-hero{display:flex;gap:20px;align-items:center;background:var(--card);border:1px solid var(--border-soft);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin:14px 0}
+.hours-ring{width:132px;height:132px;flex-shrink:0}
+.hours-ring .track{stroke:var(--lav);fill:none;stroke-width:11}
+.hours-ring .prog{stroke:var(--purple);fill:none;stroke-width:11;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+[data-theme="dark"] .hours-ring .track{stroke:#342747}
+[data-theme="dark"] .hours-ring .prog{stroke:var(--lilac)}
+.hours-ring text{font-family:var(--serif);font-size:27px;fill:var(--text)}
+.goal-row{background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
+.goal-row .goal-top{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.progress{height:9px;background:var(--lav);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--purple);border-radius:999px}
+[data-theme="dark"] .progress{background:#342747}
+[data-theme="dark"] .progress i{background:var(--lilac)}
+/* Mais */
+.mais-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:16px 18px;margin:10px 0;color:var(--text);box-shadow:var(--shadow);min-height:64px}
+.mais-row svg{width:24px;height:24px;color:var(--purple);flex-shrink:0}
+.mais-row strong{display:block;font-size:16px}
+.mais-row small{color:var(--muted)}
+.mais-row .chev{margin-left:auto;color:var(--muted);font-size:20px}
+.empty-state{text-align:center;padding:22px 14px}
+.empty-icon{width:72px;height:72px;border-radius:50%;background:var(--lav);color:var(--purple);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.empty-icon svg{width:34px;height:34px;stroke-width:1.6}
+.empty-state h4{font-family:var(--serif);font-size:20px;margin:0 0 4px}
+.notice{background:var(--purple-soft);border:1px solid var(--border-soft);border-radius:16px;padding:14px 16px}
+.drawer-panel{background:var(--bg)}
+.setup-title{font-family:var(--serif)}
+@media(max-width:380px){.greet-title{font-size:32px}.view-header h1{font-size:30px}.stats-grid{gap:8px}.stat-value{font-size:24px}}
+#focus-display{font-family:var(--serif);font-size:22px;color:var(--muted)}
+
 </style>
 
 
@@ -424,7 +605,7 @@ input[type="checkbox"]{width:24px;height:24px;accent-color:var(--purple);vertica
 </head>
 <body>
 <script>
-(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=9')){location.replace(location.pathname+'?v=9');}} }catch(e){}})();
+(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=10')){location.replace(location.pathname+'?v=10');}} }catch(e){}})();
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js')>-1){/* new sw will take over */}})}).catch(function(){})}
 </script>
 <div class="app">
@@ -440,24 +621,29 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <div class="notice" style="background:rgba(255,255,255,.14);border-color:transparent;color:#fff;margin-top:18px"><strong>Privado e local.</strong><br>Seus dados ficam neste aparelho. Faça backup em Configurações → Exportar.</div>
 </aside>
 <main class="main">
-<div class="view-header hidden" id="view-header"><h1 id="page-title">Início</h1><p id="page-sub">Resumo do seu dia e do período atual.</p><div class="actions"><span class="chip" id="period-chip">Sem período</span><button class="btn ghost small" id="theme-btn" type="button">Tema escuro</button><button class="btn small" id="quick-add-btn" type="button">+ Nova tarefa</button></div></div>
+<div class="view-header hidden" id="view-header"><span class="page-eyebrow" id="page-eyebrow"></span><h1 id="page-title">Início</h1><p id="page-sub">Resumo do seu dia e do período atual.</p><div class="actions"><span class="chip" id="period-chip">Sem período</span><button class="btn ghost small" id="theme-btn" type="button">Tema escuro</button><button class="btn small" id="quick-add-btn" type="button">+ Nova tarefa</button></div></div>
 
 <section class="view active" id="view-inicio" aria-label="Início">
 <div class="greeting">
 <div class="greet-top"><span class="date-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span id="dash-date"></span></span>
 <div class="greet-actions"><select id="dash-period" aria-label="Período letivo atual"></select></div></div>
 <h1 class="greet-title"><span id="dash-greeting">Olá</span>, <span id="dash-name">estudante</span><span class="dot">.</span></h1>
-<p class="greet-sub" id="dash-subtitle">Sem pressa e sem cobrança. Um passo de cada vez.</p>
+<p class="greet-sub" id="dash-subtitle">Um passo de cada vez.</p>
 </div>
-<div id="dash-hero" class="hero-card">
+<div id="dash-foco" class="dash-focus">
+<div class="eyebrow">Momento de foco · 40/10</div>
+<div class="dash-focus-time" id="dash-focus-time">40:00</div>
+<button class="btn" id="foco-start-btn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg> Começar</button>
+</div>
+<div id="dash-stats" class="stats-grid"></div>
+<div id="dash-hoje" class="card hoje-card" aria-label="Hoje"></div>
+<div class="dash-extra" aria-hidden="true"><div id="dash-hero" class="hero-card">
 <div class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Seu caminho, seu ritmo</div>
 <h2>Grandes conquistas começam com pequenos passos.</h2>
 <p>Um espaço para organizar o presente e construir o futuro.</p>
 <button class="btn" id="hero-start" type="button">Começar minha jornada <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 <svg class="books" viewBox="0 0 120 90" fill="none" stroke="#8062A5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 70h70l15-10v-8l-15 10H15z"/><path d="M20 52h70l15-10v-8l-15 10H20z"/><path d="M25 34h60l15-10V16l-15 10H25z"/></svg>
 </div>
-<div id="dash-hoje" class="card hoje-card" aria-label="Hoje"></div>
-<div id="dash-stats" class="stats-grid"></div>
 <div id="dash-aulas" class="card"></div>
 <div id="dash-avaliacoes" class="card"></div>
 <div id="dash-aprendizado" class="card"></div>
@@ -468,24 +654,22 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 </div>
 <div id="dash-tarefas" class="card"></div>
 <div id="dash-metas" class="card"></div>
-<div id="dash-foco" class="focus-card">
-<div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Momento de foco · 40/10</h3><p>40 de foco, 10 de pausa. Um tempo só para você e seus estudos.</p></div>
-<button class="btn ghost" id="foco-start-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>Começar</button>
 </div>
 <p class="dash-footer">Studia · seu caminho, seu ritmo.</p>
 </section>
 
 <section class="view" id="view-academica" aria-label="Vida acadêmica">
-<div class="card"><h3>Períodos letivos</h3><p>Encerrar um período arquiva os dados — nada é apagado. Começar um novo período mantém todo o histórico.</p><div id="periods-list"></div>
+<div id="vida-guided"></div>
+<div class="card" id="periods-card"><h3>Períodos letivos</h3><p>Encerrar um período arquiva os dados — nada é apagado. Começar um novo período mantém todo o histórico.</p><div id="periods-list"></div>
 <form id="period-form"><div class="row"><div><label>Ano *<input name="year" type="number" min="2020" max="2040" required placeholder="2026"></label></div><div><label>Semestre *<select name="semester" required><option value="">Escolher…</option><option>1º semestre</option><option>2º semestre</option></select></label></div></div><div class="row"><div><label>Início<input name="start" type="date"></label></div><div><label>Fim<input name="end" type="date"></label></div></div><label>Observações<textarea name="notes" rows="2"></textarea></label><button class="btn" type="submit">Salvar período</button></form></div>
-<div class="card" style="margin-top:14px"><h3>Disciplinas</h3><div id="disciplines-list"></div>
-<form id="discipline-form"><div class="row"><div><label>Nome da disciplina *<input name="name" required placeholder="Ex.: Anatomia I"></label></div><div><label>Professor<input name="teacher" placeholder="Nome do(a) professor(a)"></label></div></div><div class="row"><div><label>Carga horária (h)<input name="workload" type="number" min="0" step="1"></label></div><div><label>Período<select name="periodId" id="disc-period"></select></label></div></div><label>Dias e horários — ex.: segunda 08:00-10:00; quarta 08:00-10:00<input name="scheduleText" placeholder="segunda 08:00-10:00; quarta 08:00-10:00"></label><label>Observações<textarea name="notes" rows="2"></textarea></label><label>Cor da disciplina (opcional)<select name="color"><option value="">Automática</option><option value="#B9A0D8">Lilás</option><option value="#E8B4C8">Rosa</option><option value="#A8C8B8">Verde</option><option value="#F2C894">Pêssego</option><option value="#A8C4E8">Azul</option><option value="#D8C8A8">Areia</option><option value="#C8A8D8">Lavanda</option><option value="#E8A8A8">Coral</option></select></label><label>Critério de avaliação (ex.: Prova 60%, Trabalho 40% — usado no cálculo)<input name="criteria" placeholder="Prova 60%, Trabalho 40%"></label><button class="btn" type="submit">Salvar disciplina</button></form></div>
-<div class="card" style="margin-top:14px"><h3>Calendário acadêmico</h3><div class="tabs" id="cal-tabs"><button type="button" data-cal="dia" class="active">Dia</button><button type="button" data-cal="semana">Semana</button><button type="button" data-cal="mes">Mês</button></div><label>Data<input type="date" id="cal-date"></label><div id="calendar-view"></div></div>
-<div id="discipline-detail"></div>
+<div class="section-head"><h3>Disciplinas</h3><button class="link-btn" type="button" id="disc-ver-todas">Ver todas</button></div><div id="disciplines-list"></div><div class="card" id="discipline-card" style="margin-top:14px"><h3>Nova disciplina</h3>
+<form id="discipline-form"><div class="row"><div><label>Nome da disciplina *<input name="name" required placeholder="Ex.: Psicologia Social"></label></div><div><label>Professor(a)<input name="teacher" placeholder="Opcional"></label></div></div><div class="row"><div><label>Carga horária<input name="workload" type="number" min="0" step="1" placeholder="60 h"></label></div><div><label>Média mínima<input name="minAvg" type="number" min="0" max="10" step="0.1" placeholder="6,0"></label></div><div><label>Período<select name="periodId" id="disc-period"></select></label></div></div><label>Dias da semana</label><div class="day-chips" id="disc-days"></div><div class="row"><div><label>Horário<input id="disc-time" type="time" value="08:00"></label></div><div><label>Duração (h)<input id="disc-duration" type="number" min="0.5" step="0.5" value="2"></label></div></div><label>Dias e horários (texto, editável)<input name="scheduleText" placeholder="segunda 08:00-10:00; quarta 08:00-10:00"></label><label>Observações<textarea name="notes" rows="2"></textarea></label><label>Cor</label><div class="color-swatches" id="disc-colors"></div><label>Cor da disciplina (opcional)<select name="color" id="disc-color-select"><option value="">Automática</option><option value="#B9A0D8">Lilás</option><option value="#F2A7B8">Rosa</option><option value="#9ED1B0">Verde</option><option value="#F4C7A1">Pêssego</option><option value="#A8C4E8">Azul</option><option value="#D8C8A8">Areia</option><option value="#C8A8D8">Lavanda</option><option value="#E8A8A8">Coral</option></select></label><label>Critérios de avaliação</label><div class="criteria-row"><input id="crit-name-1" value="Prova" aria-label="Critério 1"><input id="crit-pct-1" value="60%" aria-label="Peso do critério 1"></div><div class="criteria-row"><input id="crit-name-2" value="Trabalho" aria-label="Critério 2"><input id="crit-pct-2" value="40%" aria-label="Peso do critério 2"></div><button class="link-btn" type="button" id="crit-add">+ Adicionar critério</button><label>Critério de avaliação (texto usado no cálculo)<input name="criteria" placeholder="Prova 60%, Trabalho 40%"></label><button class="btn" type="submit">Salvar disciplina</button></form></div>
+<button class="btn fab-add" id="vida-add-btn" type="button">+ Adicionar</button><div style="clear:both"></div><div id="discipline-detail"></div>
 </section>
 
 <section class="view" id="view-cronograma" aria-label="Cronograma">
-<div class="card"><h3>Cronograma inteligente</h3><p>Planejamento híbrido: você controla tudo manualmente e recebe sugestões locais (não é IA externa). Sem blocos rígidos de horário.</p><div id="planner-suggestions" class="notice"></div>
+<div class="card" style="margin-top:14px"><h3>Calendário</h3><div class="tabs" id="cal-tabs"><button type="button" data-cal="dia" class="active">Dia</button><button type="button" data-cal="semana">Semana</button><button type="button" data-cal="mes">Mês</button></div><label>Data<input type="date" id="cal-date"></label><div id="calendar-view"></div></div>
+<div class="card"><h3>Tarefas e planejamento</h3><p>Planejamento híbrido: você controla tudo manualmente e recebe sugestões locais (não é IA externa). Sem blocos rígidos de horário.</p><div id="planner-suggestions" class="notice"></div>
 <div id="week-overview" class="week-overview" aria-label="Sua semana"></div>
 <div class="tabs" id="sched-tabs"><button type="button" data-sched="dia" class="active">Dia</button><button type="button" data-sched="semana">Semana</button><button type="button" data-sched="mes">Mês</button></div><div id="tasks-list"></div>
 <form id="task-form"><div class="row"><div><label>Tarefa *<input name="title" required placeholder="Ex.: Revisar capítulo 3"></label></div><div><label>Disciplina<select name="disciplineId" id="task-disc"></select></label></div></div><div class="row"><div><label>Data / prazo<input name="due" type="date"></label></div><div><label>Prioridade<select name="priority"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></label></div></div><div class="row"><div><label>Meta (quantidade)<input name="goalQty" type="number" min="0" placeholder="Ex.: 20"></label></div><div><label>Unidade<select name="goalUnit"><option>páginas</option><option>slides</option><option>capítulos</option><option>assuntos</option><option>questões</option></select></label></div></div><label>Observações<textarea name="notes" rows="2"></textarea></label><button class="btn" type="submit">Adicionar tarefa</button></form></div>
@@ -510,11 +694,11 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 </section>
 
 <section class="view" id="view-chat" aria-label="Chat com IA">
-<div class="card"><div class="notice"><strong>Assistente local — não é uma IA externa.</strong> Esta versão estática não tem servidor nem chave de API. O assistente responde a partir dos seus textos e materiais salvos, com modelos locais, e avisa quando não encontra a informação. Ele nunca inventa conteúdo dos seus materiais. Em Configurações você poderá conectar uma API no futuro.</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="chat-mode" style="max-width:260px"><option value="materiais">Baseado nos meus materiais</option><option value="geral">Conhecimento geral</option><option value="combinado">Combinado</option></select><select id="chat-disc" style="max-width:260px"></select><button class="btn secondary small" id="new-chat-btn" type="button">Nova conversa</button></div>
+<div class="card"><div class="chat-mode-tabs" id="chat-mode-tabs" role="tablist"><button type="button" data-chat-mode="materiais" class="active">Materiais</button><button type="button" data-chat-mode="geral">Geral</button><button type="button" data-chat-mode="combinado">Combinado</button></div><div class="notice"><strong>Assistente local — não é uma IA externa.</strong> Esta versão estática não tem servidor nem chave de API. O assistente responde a partir dos seus textos e materiais salvos, com modelos locais, e avisa quando não encontra a informação. Ele nunca inventa conteúdo dos seus materiais. Em Configurações você poderá conectar uma API no futuro.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="chat-mode" class="hidden" aria-label="Modo do assistente"><option value="materiais">Baseado nos meus materiais</option><option value="geral">Conhecimento geral</option><option value="combinado">Combinado</option></select><select id="chat-disc" style="max-width:260px"></select><button class="btn secondary small" id="new-chat-btn" type="button">Nova conversa</button></div>
 <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap" id="chat-tools"></div>
 <div class="chat-box" id="chat-box" style="margin-top:10px"></div>
-<form id="chat-form" style="display:flex;gap:8px;margin-top:10px"><input name="message" placeholder="Pergunte sobre seus materiais, peça um resumo, exemplos…" required style="margin:0"><button class="btn" type="submit">Enviar</button></form>
+<form id="chat-form" class="chat-input-row"><input name="message" placeholder="Escreva sua pergunta…" required aria-label="Escreva sua pergunta"><button class="chat-send" type="submit" aria-label="Enviar pergunta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
 <label style="margin-top:10px;display:block">Anexar arquivo ao chat (fica na Biblioteca)<input type="file" id="chat-file"></label>
 <div id="chat-history" style="margin-top:12px"></div></div>
 </section>
@@ -530,14 +714,24 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <form id="hours-config-form"><div class="row"><div><label>Total exigido (horas)<input name="required" type="number" min="0" step="1"></label></div><div><label>Categorias (separadas por vírgula)<input name="categories" placeholder="Curso, Palestra, Voluntariado"></label></div></div><button class="btn" type="submit">Salvar configuração</button></form>
 <h4>Registrar atividade</h4><form id="hour-form"><div class="row"><div><label>Nome *<input name="name" required></label></div><div><label>Instituição<input name="institution"></label></div></div><div class="row"><div><label>Carga horária *<input name="hours" type="number" min="0" step="0.5" required></label></div><div><label>Data<input name="date" type="date"></label></div></div><div class="row"><div><label>Categoria<select name="category" id="hour-cat"></select></label></div><div><label>Status<select name="status"><option>Concluído, aguardando envio</option><option>Enviado para validação</option><option>Validado pela instituição</option><option>Não aceito</option></select></label></div></div><label>Certificado (nome do arquivo / link)<input name="cert"></label><button class="btn" type="submit">Salvar atividade</button></form><div id="hours-list"></div></div>
 <div class="card" style="margin-top:14px"><h3>Lista de interesse — cursos que desejo fazer</h3><p>Estes itens <strong>não contam</strong> como horas concluídas.</p><form id="wish-form"><div class="row"><div><label>Nome *<input name="name" required></label></div><div><label>Instituição<input name="institution"></label></div></div><div class="row"><div><label>Carga horária<input name="hours" type="number" min="0" step="0.5"></label></div><div><label>Link<input name="link" type="url" placeholder="https://…"></label></div></div><label>Status<select name="status"><option>Quero fazer</option><option>Inscrita</option><option>Em andamento</option></select></label><button class="btn" type="submit">Adicionar à lista</button></form><div id="wish-list"></div></div>
+<div class="card" style="margin-top:14px"><h3>Metas</h3><div id="goals-list"></div><form id="goal-form"><div class="row"><div><label>Título *<input name="title" required></label></div><div><label>Categoria<input name="category" placeholder="Ex.: Estudo, Nota, Leitura"></label></div></div><div class="row"><div><label>Periodicidade<select name="period"><option>Diária</option><option>Semanal</option><option>Mensal</option><option>Semestral</option><option>Anual</option></select></label></div><div><label>Prazo<input name="deadline" type="date"></label></div></div><div class="row"><div><label>Disciplina<select name="disciplineId" id="goal-disc"></select></label></div><div><label>Prioridade<select name="priority"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></label></div></div><div class="row"><div><label>Progresso (%)<input name="progress" type="number" min="0" max="100" value="0"></label></div><div><label>Descrição<input name="desc"></label></div></div><button class="btn" type="submit">Salvar meta</button></form></div>
 </section>
-
+<section class="view" id="view-foco" aria-label="Foco">
+<div class="focus-ring-wrap">
+<svg class="focus-ring" viewBox="0 0 220 220" role="img" aria-label="Anel de progresso do foco"><circle class="track" cx="110" cy="110" r="96"></circle><circle class="prog" id="focus-ring-prog" cx="110" cy="110" r="96"></circle><text class="focus-ring-time" id="focus-ring-time" x="110" y="112" text-anchor="middle">40:00</text><text class="focus-ring-sub" id="focus-ring-sub" x="110" y="140" text-anchor="middle">Foco · 40/10</text></svg>
+</div>
+<div class="tabs" id="focus-mode-tabs"><button type="button" data-focus-mode="4010" class="active">40 / 10</button><button type="button" data-focus-mode="25">25:00</button><button type="button" data-focus-mode="cronometro">Cronômetro</button></div>
+<div class="focus-now" style="margin-top:14px"><small>Estudando agora</small><div id="focus-now-name"><strong>Escolha uma disciplina abaixo</strong></div></div>
+<div class="card" style="margin-top:14px"><h3>Seu foco</h3><div class="focus-4010"><div class="focus-mode-label" id="focus-mode-label">Momento de foco · 40/10</div><p class="muted" style="text-align:center;margin:8px 0 0">40 minutos de foco, 10 de pausa, troca automática. Celular longe, só você e o material.</p><button class="btn" id="focus-4010-start" type="button" style="margin-top:12px">Começar foco 40/10</button></div><div class="timer-big" id="focus-display">25:00</div><p class="muted" style="text-align:center">Sem método imposto — ajuste o tempo como quiser, ou use o 40/10 acima.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><input id="focus-minutes" type="number" min="1" max="180" value="25" style="max-width:120px"><select id="focus-disc" style="max-width:220px"></select><button class="btn" id="focus-start" type="button">Começar</button><button class="btn secondary" id="focus-pause" type="button">Pausar</button><button class="btn ghost" id="focus-reset" type="button">Reiniciar</button></div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap"><button class="btn secondary small" id="stopwatch-btn" type="button">Cronômetro: iniciar / parar</button><span class="chip" id="stopwatch-display">00:00</span></div><div id="focus-history" style="margin-top:12px"></div></div>
+</section>
+<section class="view" id="view-mais" aria-label="Mais">
+<div id="mais-profile"></div>
+<nav id="mais-list" aria-label="Todas as áreas"></nav>
+</section>
 <section class="view" id="view-config" aria-label="Configurações">
 <div class="card"><h3>Perfil</h3><form id="profile-form"><div class="row"><div><label>Nome de exibição<input name="name"></label></div><div><label>E-mail<input name="email" type="email"></label></div></div><div class="row"><div><label>Curso<input name="course"></label></div><div><label>Instituição<input name="institution"></label></div></div><div class="row"><div><label>Período atual<select name="currentPeriodId" id="profile-period"></select></label></div><div><label>Foto de perfil (opcional)<input name="photo" type="file" accept="image/*"></label></div></div><div id="photo-preview"></div><button class="btn" type="submit">Salvar perfil</button></form></div>
 <div class="card" style="margin-top:14px"><h3>Tema e notificações</h3><label>Tema<select id="theme-select"><option value="light">Claro — creme e lilás</option><option value="dark">Escuro — ameixa e roxo profundo</option><option value="auto">Automático — segue o celular</option></select></label>
 <form id="notif-form"><label><input type="checkbox" name="attendance" style="width:auto"> Lembrete para registrar frequência após as aulas</label><label><input type="checkbox" name="exams" style="width:auto"> Provas e trabalhos</label><label><input type="checkbox" name="tasks" style="width:auto"> Tarefas pendentes</label><label><input type="checkbox" name="reviews" style="width:auto"> Revisões</label><label><input type="checkbox" name="checkins" style="width:auto"> Check-ins</label><label><input type="checkbox" name="goals" style="width:auto"> Metas</label><div class="row"><div><label>Horário dos lembretes<input name="time" type="time" value="08:00"></label></div><div><label>Silêncio (início)<input name="quietStart" type="time" value="22:00"></label></div></div><button class="btn" type="submit">Salvar notificações</button> <button class="btn ghost" type="button" id="notify-perm-btn">Ativar notificações do navegador</button></form><div id="daily-summary" class="notice"></div></div>
-<div class="card" style="margin-top:14px"><h3>Metas acadêmicas</h3><div id="goals-list"></div><form id="goal-form"><div class="row"><div><label>Título *<input name="title" required></label></div><div><label>Categoria<input name="category" placeholder="Ex.: Estudo, Nota, Leitura"></label></div></div><div class="row"><div><label>Periodicidade<select name="period"><option>Diária</option><option>Semanal</option><option>Mensal</option><option>Semestral</option><option>Anual</option></select></label></div><div><label>Prazo<input name="deadline" type="date"></label></div></div><div class="row"><div><label>Disciplina<select name="disciplineId" id="goal-disc"></select></label></div><div><label>Prioridade<select name="priority"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></label></div></div><div class="row"><div><label>Progresso (%)<input name="progress" type="number" min="0" max="100" value="0"></label></div><div><label>Descrição<input name="desc"></label></div></div><button class="btn" type="submit">Salvar meta</button></form></div>
-<div class="card" style="margin-top:14px"><h3>Ferramentas de concentração</h3><div class="focus-4010"><div class="focus-mode-label" id="focus-mode-label">Momento de foco · 40/10</div><p class="muted" style="text-align:center;margin:8px 0 0">40 minutos de foco, 10 de pausa, troca automática. Celular longe, só você e o material.</p><button class="btn" id="focus-4010-start" type="button" style="margin-top:12px">Começar foco 40/10</button></div><div class="timer-big" id="focus-display">25:00</div><p class="muted" style="text-align:center">Sem método imposto — ajuste o tempo como quiser, ou use o 40/10 acima.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><input id="focus-minutes" type="number" min="1" max="180" value="25" style="max-width:120px"><select id="focus-disc" style="max-width:220px"></select><button class="btn" id="focus-start" type="button">Iniciar</button><button class="btn secondary" id="focus-pause" type="button">Pausar</button><button class="btn ghost" id="focus-reset" type="button">Zerar</button></div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap"><button class="btn secondary small" id="stopwatch-btn" type="button">Cronômetro: iniciar / parar</button><span class="chip" id="stopwatch-display">00:00</span></div><div id="focus-history" style="margin-top:12px"></div></div>
 <div class="card" style="margin-top:14px"><h3>Assistente / IA — configuração futura</h3><p>Sem servidor, não há IA externa aqui. Quando quiser conectar uma API no futuro, configure abaixo. <strong>Nunca cole uma chave neste repositório nem envie o arquivo de backup com ela.</strong></p><form id="ai-form"><label>Provedor / endpoint (opcional)<input name="endpoint" placeholder="https://api.exemplo.com/v1"></label><label>Chave de API (fica só neste aparelho, no backup local)<input name="apiKey" type="password" autocomplete="off" placeholder="Deixe em branco por enquanto"></label><label><input type="checkbox" name="allowMaterials" style="width:auto"> Assistente pode usar meus materiais, resumos e histórico de simulados</label><button class="btn" type="submit">Salvar configuração da IA</button></form></div>
 <div class="card" style="margin-top:14px"><h3>Segurança, backup e dados</h3><div class="notice"><strong>Sobre segurança (leia):</strong> não há cadastro/login com servidor, recuperação de senha nem sincronização entre aparelhos nesta versão estática. Os dados ficam só neste navegador/aparelho. A sincronização entre aparelhos é feita por exportar/importar o arquivo de backup. O bloqueio por PIN abaixo é apenas local, neste aparelho — não é segurança de servidor.</div>
 <form id="pin-form"><label>PIN local (4 dígitos, opcional)<input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></label><button class="btn" type="submit">Salvar PIN</button></form>
@@ -561,5 +755,5 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 </div>
 <div id="modal-root"></div><div id="toast-root"></div>
 <div id="setup-root"></div>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body></html>
