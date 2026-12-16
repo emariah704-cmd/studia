@@ -258,3 +258,145 @@ th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical
   table{display:block;overflow-x:auto}
 }
 @media print{.bottomnav,.app-header,.sheet{display:none}}
+
+/* ============================================================
+   Studia v8 — papelaria fina lilás (prévias aprovadas 2026-12-16)
+   Camada visual sobre a v7: nada foi removido, só restilizado e acrescentado.
+   Creme #F4EBDD · lilás #B9A0D8 · roxo #8062A5 · lavanda #E5D9F0 · cartões #fffdf8
+   ============================================================ */
+:root{
+  --bg:#F4EBDD; --cream:#F4EBDD; --bg2:#FFFDF8; --card:#fffdf8;
+  --text:#3D2C4E; --muted:#7A6A8C; --muted2:#9A88AD;
+  --border:#EADFF3; --border-soft:#F0E6F7;
+  --radius:22px; --radius-sm:16px;
+  --shadow:0 10px 28px rgba(128,98,165,.13);
+  --shadow-sm:0 4px 14px rgba(128,98,165,.12);
+  --serif:Georgia,"Fraunces","Times New Roman",serif;
+}
+[data-theme="dark"]{
+  --bg:#241A33; --cream:#2E223D; --bg2:#2E2342; --card:#352A47;
+  --text:#F2EAF8; --muted:#C9B8DE; --muted2:#A892C2;
+  --border:#4D3D63; --border-soft:#43345A;
+}
+body{font-size:16px;background:
+  radial-gradient(560px 300px at 105% -60px,rgba(185,160,216,.28),transparent 65%),
+  radial-gradient(480px 280px at -80px 38%,rgba(232,180,200,.20),transparent 65%),
+  var(--bg)}
+h1,h2,.view-header h1,.greet-title,.hero-card h2,.setup-title,.drawer-logo-text,.brand-mark-text,.setup-brand-text,.stat-value,.timer-big,.card h3,.focus-card h3,.hero-ia h3{font-family:var(--serif);font-weight:700}
+.view-header h1{font-size:30px}
+.view-header p{font-size:16px}
+.card{border-radius:22px;padding:20px}
+.card h3{font-size:20px}
+.card p{font-size:15px}
+.btn{border-radius:999px;padding:13px 20px;font-size:15px}
+.btn.small{padding:9px 15px}
+.btn:active{transform:translateY(1px)}
+input,select,textarea{border-radius:16px;padding:13px 14px;font-size:16px;background:var(--bg2)}
+label{font-size:14px}
+input[type="checkbox"]{width:24px;height:24px;accent-color:var(--purple);vertical-align:-6px;margin-right:8px}
+.search-pill{border-radius:999px;padding:10px 14px}
+.icon-btn{border-radius:50%}
+.avatar-chip{width:40px;height:40px}
+.greet-title{font-size:36px;line-height:1.08}
+.greet-sub{font-size:16px}
+.hero-card{background:linear-gradient(135deg,#8062A5,#B9A0D8);border:0;color:#fff;border-radius:22px;padding:22px}
+.hero-card .eyebrow{color:#fff;letter-spacing:.14em}
+.hero-card h2{color:#fff;font-size:27px;line-height:1.2}
+.hero-card p{color:rgba(255,255,255,.92)}
+.hero-card .btn{background:#fff;color:#8062A5}
+.hero-card .books{stroke:#fff;opacity:.28}
+.hero-ia h3{color:#fff}
+.stat-card{border-radius:20px;padding:18px;min-height:138px}
+.stat-value{font-size:38px}
+.icon-chip{border-radius:14px}
+.day-cell{border-radius:14px;background:var(--bg2);padding:10px 0 12px}
+.day-cell .dpct{font-size:11px;font-weight:800;display:block;margin-top:2px;color:var(--purple)}
+.day-cell.today .dpct{color:#fff}
+.day-cell.selected{outline:2px solid var(--lilac);outline-offset:1px}
+.focus-card{background:linear-gradient(135deg,#FFF8EC,#F7ECFF);border-radius:22px;padding:20px}
+[data-theme="dark"] .focus-card{background:linear-gradient(135deg,#3A2C4E,#43345E)}
+.timer-big{font-size:48px}
+.tabs button{padding:10px 16px;font-weight:700}
+.badge{font-size:12px;padding:4px 10px}
+.notice{border-radius:18px;font-size:15px}
+.chat-box{border-radius:22px;background:var(--bg2)}
+.msg{border-radius:20px 20px 20px 6px;font-size:15px;line-height:1.5;padding:13px 16px}
+.msg.user{border-radius:20px 20px 6px 20px}
+.msg .source-label{display:block;margin-top:7px;font-size:13px;font-weight:800;color:var(--purple)}
+.msg.user .source-label{color:#fff}
+.bottomnav{background:var(--card)}
+.bottomnav button{font-size:12px}
+.drawer-panel{background:var(--bg2);border-radius:0 28px 28px 0}
+.drawer-item{border-radius:999px;font-size:16px;padding:13px 16px}
+.modal-box{border-radius:26px 26px 0 0}
+.modal.setup-modal .modal-box{border-radius:26px}
+.progress{height:10px;background:#EFE6F7}
+[data-theme="dark"] .progress{background:#43345A}
+.progress i{background:linear-gradient(90deg,#8062A5,#B9A0D8);border-radius:999px}
+
+/* Hoje (Início) */
+.hoje-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hoje-head h3{margin:0}
+.hoje-pct{color:var(--purple);font-weight:800;font-size:14px;white-space:nowrap}
+.hoje-item{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border-soft)}
+.hoje-item:last-child{border-bottom:0}
+.hoje-item strong{font-size:16px}
+.hoje-item .muted{font-size:14px}
+.round-check{width:26px;height:26px;border-radius:50%;border:2px solid #CDB8E6;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;padding:0;margin-top:1px}
+.round-check.done{background:var(--purple);border-color:var(--purple)}
+.hoje-item .spacer{flex:1}
+
+/* Disciplinas com cor própria */
+.disc-card{border-left:8px solid var(--lilac)!important;border-radius:20px!important}
+.disc-dot{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-1px;margin-right:8px}
+.disc-freq-bar{height:9px;background:#EFE6F7;border-radius:999px;overflow:hidden;margin:10px 0}
+[data-theme="dark"] .disc-freq-bar{background:#43345A}
+.disc-freq-bar i{display:block;height:100%;border-radius:999px}
+
+/* Cronograma: semana visual */
+.week-overview{margin:14px 0}
+.week-overview .week-strip{margin-top:8px}
+.bloco-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border-soft);font-size:15px}
+.bloco-row:last-child{border-bottom:0}
+
+/* Biblioteca / caderno: tipos separados */
+.kind-legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.file-card{border-left:8px solid var(--lilac)!important}
+.file-card.kind-original{border-left-color:#B9A0D8!important}
+.file-card.kind-resumo{border-left-color:#E8B4C8!important}
+.file-card.kind-anotacao{border-left-color:#A8C8B8!important}
+.file-card.kind-ia{border-left-color:#8062A5!important}
+.note-card{border-left:8px solid #E8B4C8!important}
+.note-card.favorite{border-left-color:#8062A5!important}
+
+/* Central de estudos: caderno de erros por tipo */
+.error-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:12px 0}
+.error-type{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:14px;text-align:center}
+.error-type strong{font-family:var(--serif);font-size:26px;display:block}
+.error-type span{color:var(--muted);font-size:13px;font-weight:700}
+
+/* Desempenho */
+.perf-row{padding:12px 0;border-bottom:1px solid var(--border-soft)}
+.perf-row:last-child{border-bottom:0}
+.perf-dots{letter-spacing:3px;font-size:15px}
+.perf-dots .on{color:var(--purple)}
+.perf-dots .off{color:var(--muted2)}
+
+/* Horas complementares */
+.hours-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.hours-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:18px;text-align:center}
+.hours-card.validated{background:#8062A5;color:#fff;border-color:#8062A5}
+.hours-card .hours-num{font-family:var(--serif);font-size:34px;line-height:1.1}
+.hours-card .hours-label{font-size:14px;font-weight:700}
+.hours-card.validated .hours-label{color:rgba(255,255,255,.92)}
+
+/* Configurações / foco 40-10 */
+.settings-row{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:14px;margin:10px 0;font-size:15px}
+.focus-4010{background:linear-gradient(135deg,#FFF8EC,#F7ECFF);border:1px solid var(--border);border-radius:22px;padding:18px;text-align:center;margin:14px 0}
+[data-theme="dark"] .focus-4010{background:linear-gradient(135deg,#3A2C4E,#43345E)}
+.focus-mode-label{font-size:13px;letter-spacing:.12em;font-weight:800;color:var(--purple);text-transform:uppercase}
+@media(max-width:380px){.greet-title{font-size:32px}.hero-card h2{font-size:24px}.stat-value{font-size:34px}}
+
+.drawer-item{color:var(--text)}
+.drawer-item svg{color:var(--muted)}
+.drawer-item.active{color:var(--purple-d)}
