@@ -400,3 +400,6 @@ input[type="checkbox"]{width:24px;height:24px;accent-color:var(--purple);vertica
 .drawer-item{color:var(--text)}
 .drawer-item svg{color:var(--muted)}
 .drawer-item.active{color:var(--purple-d)}
+
+.hoje-card{background:var(--card);color:var(--text);min-height:120px}
+.hoje-card h3,.hoje-card strong{color:var(--text)}
