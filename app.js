@@ -6,7 +6,8 @@ const KEY='studia_data_v1';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const uid=()=> 'id_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const todayStr=()=>{const d=new Date();return d.toISOString().slice(0,10)};
+const isoLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayStr=()=>isoLocal(new Date());
 const fmtDate=s=>{if(!s)return'—';const p=s.split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:s};
 const fmtHours=m=>{const h=Math.floor(m/60),mm=m%60;return h?`${h}h ${String(mm).padStart(2,'0')}min`:`${mm}min`};
 const WEEKDAYS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
@@ -80,6 +81,104 @@ function toggleTheme(){data.settings.theme=resolvedTheme()==='dark'?'light':'dar
 // Cálculos — testados em BUILD_REPORT.md
 function parseSchedule(text){const out=[];if(!text)return out;String(text).split(';').forEach(part=>{const m=part.trim().toLowerCase().match(/(segunda|terça|terca|quarta|quinta|sexta|sábado|sabado|domingo)\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/);if(m){const day=WEEKDAYS.indexOf(m[1].replace('terca','terça').replace('sabado','sábado'));if(day>=0)out.push({weekday:day,start:m[2],end:m[3]})}});return out}
 function attendanceFor(discId){const recs=data.attendance.filter(a=>a.disciplineId===discId);const valid=recs.filter(a=>a.status!=='cancelada');const present=valid.filter(a=>a.status==='presente').length;const total=valid.length;return{present,total,pct:total?Math.round(present/total*100):null,recs}}
+// ---------- Presença: cartãozinho no Início (v12) ----------
+// Só aparece em dia de aula da disciplina (scheduleText), sem registro naquele
+// dia. Ex.: aula seg/qua/qui -> na sexta não aparece cartão nenhum.
+const ATT_LABEL={presente:'Presente',ausente:'Ausente',cancelada:'Cancelada'};
+function addDaysIso(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return isoLocal(d)}
+function attLowerBound(disc,todayIso){
+  let bound=addDaysIso(todayIso,-7);
+  const per=data.periods.find(p=>p.id===disc.periodId);
+  if(per&&per.start&&per.start>bound)bound=per.start;
+  const created=(disc.createdAt||'').slice(0,10);
+  if(created&&created>bound)bound=created;
+  return bound;
+}
+function pendingAttendance(todayIso){
+  todayIso=todayIso||todayStr();
+  const out=[];
+  data.disciplines.forEach(disc=>{
+    const per=data.periods.find(p=>p.id===disc.periodId);
+    if(per&&per.archived)return;
+    const sch=parseSchedule(disc.scheduleText);
+    if(!sch.length)return;
+    const bound=attLowerBound(disc,todayIso);
+    for(let iso=bound;iso<=todayIso;iso=addDaysIso(iso,1)){
+      const dow=new Date(iso+'T12:00:00').getDay();
+      const slot=sch.find(x=>x.weekday===dow);
+      if(!slot)continue;
+      if(data.attendance.some(a=>a.disciplineId===disc.id&&a.date===iso))continue;
+      out.push({disc,iso,slot,isToday:iso===todayIso});
+    }
+  });
+  // Hoje primeiro (é o cartão do dia), depois as pendentes mais antigas.
+  return out.sort((a,b)=>(b.isToday-a.isToday)||a.iso.localeCompare(b.iso)||a.disc.name.localeCompare(b.disc.name));
+}
+function attendanceDots(iso){
+  return data.attendance.filter(a=>a.date===iso).slice(0,4)
+    .map(a=>`<span class="att-dot ${esc(a.status)}" title="${esc(ATT_LABEL[a.status]||a.status)} · ${esc(discName(a.disciplineId))}"></span>`).join('');
+}
+const _attAnswering=new Set();
+window.answerAttendance=(discId,iso,status)=>{
+  const key=discId+'|'+iso;
+  if(_attAnswering.has(key))return;
+  if(data.attendance.some(a=>a.disciplineId===discId&&a.date===iso)){renderDashboard();return}
+  _attAnswering.add(key);
+  const disc=data.disciplines.find(d=>d.id===discId);
+  const dow=new Date(iso+'T12:00:00').getDay();
+  const slot=disc?parseSchedule(disc.scheduleText).find(x=>x.weekday===dow):null;
+  data.attendance.push({id:uid(),disciplineId:discId,date:iso,session:slot?slot.start+'–'+slot.end:'',status,type:'normal',source:'cartao-inicio'});
+  save();_attAnswering.delete(key);renderAll();
+  const name=disc?disc.name:'aula';
+  toast(status==='presente'?`Presença salva: ${name}, ${fmtDate(iso)}.`
+       :status==='ausente'?`Falta registrada: ${name}, ${fmtDate(iso)}. Sem cobrança.`
+       :`Aula cancelada registrada: ${name}, ${fmtDate(iso)}. Não conta como falta.`);
+};
+window.setAttendanceStatus=(id,status)=>{const r=data.attendance.find(a=>a.id===id);if(r){r.status=status;save();renderAll();toast('Frequência atualizada: '+(ATT_LABEL[status]||status)+'.')}};
+window.attendanceMenu=id=>{const r=data.attendance.find(a=>a.id===id);if(!r)return;
+  menuModal(fmtDate(r.date)+' · '+(ATT_LABEL[r.status]||r.status),
+    [['Marcar como presente',`setAttendanceStatus('${id}','presente')`],
+     ['Marcar como ausente',`setAttendanceStatus('${id}','ausente')`],
+     ['Marcar como cancelada',`setAttendanceStatus('${id}','cancelada')`],
+     ['Excluir registro',`delItem('attendance','${id}')`,1]]);};
+// Notificação honesta: só com permissão já concedida e app aberto, no máximo
+// uma por dia. Sem servidor não existe push com o app fechado — o cartão
+// fica esperando no Início até ela responder.
+function maybeNotifyAttendance(pending){
+  try{
+    const today=pending.filter(x=>x.isToday);
+    if(!today.length)return;
+    const n=data.settings.notifications||{};
+    if(n.attendance===false)return;
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const now=new Date();const hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    if(n.time&&hhmm<n.time)return;
+    if(n.quietStart&&hhmm>=n.quietStart)return;
+    if(n.lastAttendancePrompt===todayStr())return;
+    n.lastAttendancePrompt=todayStr();save();
+    const first=today[0];
+    new Notification('Studia — presença de hoje',{body:`Você foi à aula de ${first.disc.name} hoje? Toque para responder no Início.`});
+  }catch(e){}
+}
+function renderAttendanceCards(){
+  const el=$('#dash-attendance');if(!el)return;
+  const pending=pendingAttendance();
+  if(!pending.length){el.innerHTML='';el.classList.add('hidden');return}
+  el.classList.remove('hidden');
+  maybeNotifyAttendance(pending);
+  const shown=pending.slice(0,3);const extra=pending.length-shown.length;
+  const wd=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  el.innerHTML=shown.map(({disc,iso,slot,isToday})=>{
+    const when=isToday?'hoje':`na ${wd[new Date(iso+'T12:00:00').getDay()]}, ${fmtDate(iso).slice(0,5)}`;
+    return `<div class="card att-card"><div class="att-head"><span class="hoje-dot" style="background:${discColor(disc)}"></span><div><strong>Você foi à aula de ${esc(disc.name)} ${when}?</strong><small>${slot.start}–${slot.end}${isToday?'':' · pendente'}</small></div></div>
+    <div class="att-actions">
+      <button type="button" class="att-pill fui" onclick="answerAttendance('${disc.id}','${iso}','presente')">Fui</button>
+      <button type="button" class="att-pill nao-fui" onclick="answerAttendance('${disc.id}','${iso}','ausente')">Não fui</button>
+      <button type="button" class="att-pill cancelada" onclick="answerAttendance('${disc.id}','${iso}','cancelada')">Foi cancelada</button>
+    </div></div>`}).join('')
+    +(extra>0?`<p class="muted att-more">+${extra} presença(s) pendente(s) — responda estas e as próximas aparecem aqui.</p>`:'');
+}
+
 function weightedAvg(discId){const gs=data.grades.filter(g=>g.disciplineId===discId);if(!gs.length)return null;let num=0,den=0;gs.forEach(g=>{const w=Number(g.weight)||1;num+=Number(g.score)*w;den+=w});return den?num/den:null}
 function neededGrade(discId,target){const gs=data.grades.filter(g=>g.disciplineId===discId);let num=0,den=0;gs.forEach(g=>{const w=Number(g.weight)||1;num+=Number(g.score)*w;den+=w});const remaining=10-den; // supõe peso total 10 quando configurado assim; se não, usa peso restante informado
   // Fórmula geral: (num + x*wRest) / (den+wRest) = target  =>  x = (target*(den+wRest)-num)/wRest
@@ -120,6 +219,7 @@ function renderDashboard(){
   {label:'Metas',value:goalsDone+'/'+data.goals.length,sub:data.goals.length?'concluídas':'Nenhuma meta ainda'}
  ];
 
+ renderAttendanceCards();
  // --- Hoje (modelo PDF: ponto de cor, tarefa, disciplina, prioridade) ---
  const hojeEl=$('#dash-hoje');
  if(hojeEl){
@@ -224,9 +324,9 @@ function renderCalendar(){
  const base=new Date(dateVal+'T12:00:00');
  const week=weekOf(dateVal);
  const strip=calMode==='mes'
-  ? Array.from({length:new Date(base.getFullYear(),base.getMonth()+1,0).getDate()},(_,i)=>{const d=new Date(base.getFullYear(),base.getMonth(),i+1);const iso=d.toISOString().slice(0,10);return `<button type="button" class="agenda-day ${iso===todayStr()?'today':''}" onclick="selectAgendaDay('${iso}')"><small>${'DSTQQSS'[d.getDay()]}</small><strong>${d.getDate()}</strong></button>`}).join('')
-  : week.map(d=>{const iso=d.toISOString().slice(0,10);return `<button type="button" class="agenda-day ${iso===dateVal?'today':''}" onclick="selectAgendaDay('${iso}')"><small>${'DSTQQSS'[d.getDay()]}</small><strong>${d.getDate()}</strong></button>`}).join('');
- const days=calMode==='dia'?[dateVal]:calMode==='semana'?week.map(d=>d.toISOString().slice(0,10)):Array.from({length:new Date(base.getFullYear(),base.getMonth()+1,0).getDate()},(_,i)=>new Date(base.getFullYear(),base.getMonth(),i+1).toISOString().slice(0,10));
+  ? Array.from({length:new Date(base.getFullYear(),base.getMonth()+1,0).getDate()},(_,i)=>{const d=new Date(base.getFullYear(),base.getMonth(),i+1);const iso=isoLocal(d);return `<button type="button" class="agenda-day ${iso===todayStr()?'today':''}" onclick="selectAgendaDay('${iso}')"><small>${'DSTQQSS'[d.getDay()]}</small><strong>${d.getDate()}</strong><span class="att-dots">${attendanceDots(iso)}</span></button>`}).join('')
+  : week.map(d=>{const iso=isoLocal(d);return `<button type="button" class="agenda-day ${iso===dateVal?'today':''}" onclick="selectAgendaDay('${iso}')"><small>${'DSTQQSS'[d.getDay()]}</small><strong>${d.getDate()}</strong><span class="att-dots">${attendanceDots(iso)}</span></button>`}).join('');
+ const days=calMode==='dia'?[dateVal]:calMode==='semana'?week.map(d=>isoLocal(d)):Array.from({length:new Date(base.getFullYear(),base.getMonth()+1,0).getDate()},(_,i)=>isoLocal(new Date(base.getFullYear(),base.getMonth(),i+1)));
  const blocks=[];
  days.forEach(iso=>{
   classesOn(iso).forEach(({disc,times})=>times.forEach(t=>blocks.push({iso,time:t.start,title:disc.name,sub:(disc.teacher||'')+' · '+t.start+'–'+t.end,color:discColor(disc)})));
@@ -250,7 +350,9 @@ function renderDisciplineDetail(){
  const a=attendanceFor(d.id),avg=weightedAvg(d.id);const tabs=[['overview','Visão geral'],['freq','Frequência'],['notas','Notas e avaliações'],['materiais','Materiais'],['caderno','Caderno digital'],['simulados','Simulados e questões'],['chat','Chat com IA'],['progresso','Progresso dos conteúdos']];
  let body='';
  if(openDiscTab==='overview')body=`<p><strong>Nota:</strong> ${avg===null?'—':avg.toFixed(1).replace('.',',')} · <strong>Frequência:</strong> ${a.pct===null?'—':a.pct+'%'}</p><div class="progress" style="margin:8px 0 14px"><i style="width:${a.pct===null?0:a.pct}%;background:${discColor(d)}"></i></div><p><strong>Professor:</strong> ${esc(d.teacher||'—')} · <strong>Carga horária:</strong> ${d.workload||'—'}h · <strong>Período:</strong> ${esc(periodName(d.periodId))}</p><p>${esc(d.notes||'')}</p><p>Critério: ${esc(d.criteria||'Não configurado')}</p><p>Frequência: <strong>${a.pct===null?'sem registro':a.pct+'%'}</strong> · Média ponderada: <strong>${avg===null?'—':avg.toFixed(2)}</strong></p><p style="margin-top:18px"><button class="link-btn destructive-text" type="button" onclick="closeDiscipline();delItem('disciplines','${d.id}')">Excluir disciplina</button></p>`;
- if(openDiscTab==='freq')body=`<p><strong>${a.present}/${a.total}</strong> presenças · <strong>${a.pct===null?'—':a.pct+'%'}</strong> — canceladas não contam.</p><form id="att-form"><div class="row"><div><label>Data<input name="date" type="date" value="${todayStr()}" required></label></div><div><label>Sessão<input name="session" placeholder="Ex.: 08:00–10:00"></label></div></div><div class="row"><div><label>Status<select name="status"><option value="presente">Presente</option><option value="ausente">Ausente</option><option value="cancelada">Aula cancelada</option></select></label></div><div><label>Tipo<select name="type"><option value="normal">Normal</option><option value="reposicao">Reposição</option><option value="extra">Aula extra</option></select></label></div></div><button class="btn" type="submit">Registrar frequência</button></form><div>${a.recs.slice().reverse().map(r=>`<p>• ${fmtDate(r.date)} ${esc(r.session||'')} — <span class="badge ${r.status==='presente'?'ok':r.status==='ausente'?'bad':'warn'}">${esc(r.status)}</span> ${esc(r.type)} <button class="link-btn destructive-text" onclick="delItem('attendance','${r.id}')">Excluir</button></p>`).join('')||'<p class="muted">Sem registros.</p>'}</div>`;
+ if(openDiscTab==='freq'){const wdF=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  const rows=a.recs.slice().sort((x,y)=>y.date.localeCompare(x.date)).map(r=>`<div class="att-row"><span class="att-dot ${esc(r.status)}"></span><span class="att-row-text"><strong>${fmtDate(r.date)}</strong><small>${wdF[new Date(r.date+'T12:00:00').getDay()]}${r.session?' · '+esc(r.session):''}${r.type&&r.type!=='normal'?' · '+esc(r.type):''}</small></span><span class="att-status ${esc(r.status)}">${esc(ATT_LABEL[r.status]||r.status)}</span><button type="button" class="dots-btn" onclick="attendanceMenu('${r.id}')" aria-label="Ações do registro de ${fmtDate(r.date)}">…</button></div>`).join('');
+  body=`<p><strong>${a.present}/${a.total}</strong> presenças · <strong>${a.pct===null?'—':a.pct+'%'}</strong> — canceladas não contam.</p><div class="progress" style="margin:8px 0 14px"><i style="width:${a.pct===null?0:a.pct}%;background:${discColor(d)}"></i></div>${rows||'<p class="muted">Sem registros ainda. Nos dias de aula, o cartãozinho no Início pergunta se você foi.</p>'}<button class="link-btn" type="button" style="margin-top:12px" onclick="document.getElementById('att-manual').classList.toggle('hidden')">+ Registrar manualmente</button><div id="att-manual" class="hidden"><form id="att-form"><div class="row"><div><label>Data<input name="date" type="date" value="${todayStr()}" required></label></div><div><label>Sessão<input name="session" placeholder="Ex.: 08:00–10:00"></label></div></div><div class="row"><div><label>Status<select name="status"><option value="presente">Presente</option><option value="ausente">Ausente</option><option value="cancelada">Aula cancelada</option></select></label></div><div><label>Tipo<select name="type"><option value="normal">Normal</option><option value="reposicao">Reposição</option><option value="extra">Aula extra</option></select></label></div></div><button class="btn" type="submit">Registrar frequência</button></form></div>`}
  if(openDiscTab==='notas'){const gs=data.grades.filter(g=>g.disciplineId===d.id);body=`<p>Média ponderada atual: <strong>${avg===null?'—':avg.toFixed(2)}</strong> ${d.criteria?`· Critério: ${esc(d.criteria)}`:''}</p><form id="grade-form"><div class="row"><div><label>Tipo<select name="type"><option>Prova</option><option>Trabalho</option><option>Apresentação</option><option>Atividade</option></select></label></div><div><label>Título *<input name="title" required></label></div></div><div class="row"><div><label>Nota (0–10)<input name="score" type="number" min="0" max="10" step="0.1" required></label></div><div><label>Peso<input name="weight" type="number" min="0" step="0.1" value="1"></label></div></div><div class="row"><div><label>Data<input name="date" type="date"></label></div><div><label>Descrição<input name="desc"></label></div></div><button class="btn" type="submit">Salvar avaliação</button></form><div>${gs.map(g=>`<p>• ${esc(g.type)}: ${esc(g.title)} — <strong>${g.score}</strong> (peso ${g.weight}) ${fmtDate(g.date)} <button class="link-btn destructive-text" onclick="delItem('grades','${g.id}')">Excluir</button></p>`).join('')||'<p class="muted">Sem avaliações.</p>'}</div><h4>Simular nota futura</h4><form id="sim-form"><div class="row"><div><label>Média desejada<input name="target" type="number" min="0" max="10" step="0.1" value="7" required></label></div><div><label>Peso restante (se o peso total for 10)<input name="wrest" type="number" min="0" step="0.1" value="3"></label></div></div><button class="btn secondary" type="submit">Calcular quanto preciso tirar</button></form><div id="sim-result"></div>`}
  if(openDiscTab==='materiais'){const fs=data.filesMeta.filter(f=>f.disciplineId===d.id);body=fs.length?fs.map(f=>`<p>• ${esc(f.name)} <span class="badge">${esc(f.kind)}</span> ${esc(f.subject||'')} <button class="btn ghost small" onclick="downloadFile('${f.id}')">Baixar</button></p>`).join(''):'<p class="muted">Nenhum material nesta disciplina. Envie em Biblioteca.</p>'}
  if(openDiscTab==='caderno'){const ns=data.notes.filter(n=>n.disciplineId===d.id);body=ns.length?ns.map(n=>`<div class="card" style="margin:8px 0"><strong>${esc(n.title)}</strong><p>${esc(n.body.slice(0,300))}</p></div>`).join(''):'<p class="muted">Nenhum documento nesta disciplina. Crie em Biblioteca → Caderno digital.</p>'}
@@ -259,7 +361,7 @@ function renderDisciplineDetail(){
  if(openDiscTab==='progresso'){const cs=data.contents.filter(c=>c.disciplineId===d.id);body=cs.length?cs.map(c=>`<p>• ${esc(c.title)} — <span class="badge">${esc(c.status)}</span> (${c.correct||0} acertos)</p>`).join(''):'<p class="muted">Nenhum conteúdo cadastrado. Cadastre em Desempenho.</p>'}
  box.className='detail-sheet';box.innerHTML=`<div class="detail-sheet-box"><div class="sheet-grip"></div><button class="sheet-x" type="button" onclick="closeDiscipline()" aria-label="Fechar">×</button><h3 class="sheet-title">${esc(d.name)}</h3><p class="sheet-sub">${esc(d.teacher||'')}${d.workload?' · '+d.workload+' h':''} · ${esc(friendlySchedule(d))}</p><div class="tabs">${tabs.map(([id,l])=>`<button type="button" data-dtab="${id}" class="${openDiscTab===id?'active':''}">${l}</button>`).join('')}</div>${body}</div>`;
  $$('#discipline-detail [data-dtab]').forEach(b=>b.onclick=()=>{openDiscTab=b.dataset.dtab;renderDisciplineDetail()});
- const af=$('#att-form');if(af)af.onsubmit=e=>{e.preventDefault();const f=new FormData(af);data.attendance.push({id:uid(),disciplineId:d.id,date:f.get('date'),session:f.get('session'),status:f.get('status'),type:f.get('type')});save();renderAll();toast('Frequência registrada.')};
+ const af=$('#att-form');if(af)af.onsubmit=e=>{e.preventDefault();const f=new FormData(af);if(data.attendance.some(a=>a.disciplineId===d.id&&a.date===f.get('date'))){toast('Já existe registro dessa disciplina nessa data — corrija pelo … na lista.','error');return}data.attendance.push({id:uid(),disciplineId:d.id,date:f.get('date'),session:f.get('session'),status:f.get('status'),type:f.get('type')});save();renderAll();toast('Frequência registrada.')};
  const gf=$('#grade-form');if(gf)gf.onsubmit=e=>{e.preventDefault();const f=new FormData(gf);const s=Number(f.get('score'));if(s<0||s>10){toast('Nota deve ser de 0 a 10.','error');return}data.grades.push({id:uid(),disciplineId:d.id,type:f.get('type'),title:f.get('title'),score:s,weight:Number(f.get('weight'))||1,date:f.get('date'),desc:f.get('desc')});save();renderAll();toast('Avaliação salva.')};
  const sf=$('#sim-form');if(sf)sf.onsubmit=e=>{e.preventDefault();const f=new FormData(sf);const target=Number(f.get('target'));const gs=data.grades.filter(g=>g.disciplineId===d.id);let num=0,den=0;gs.forEach(g=>{num+=Number(g.score)*(Number(g.weight)||1);den+=Number(g.weight)||1});const wRest=Number(f.get('wrest'))||1;const need=(target*(den+wRest)-num)/wRest;$('#sim-result').innerHTML=`<div class="notice">Média atual: <strong>${den? (num/den).toFixed(2):'—'}</strong>. Para chegar a <strong>${target}</strong>, você precisa de <strong>${need.toFixed(2)}</strong> nas próximas avaliações (peso restante ${wRest}). ${need>10?'Isso não é possível só com as próximas avaliações — revise o plano com o professor ou foque em recuperar pontos.':need<=0?'Você já está acima da meta.':'É alcançável — bom foco!'}</div>`};
 }
@@ -445,7 +547,7 @@ function renderSettings(){
  const nf=$('#notif-form');if(nf){const n=data.settings.notifications;['attendance','exams','tasks','reviews','checkins','goals'].forEach(k=>{if(nf[k])nf[k].checked=!!n[k]});nf.time.value=n.time||'08:00';nf.quietStart.value=n.quietStart||'22:00'}
  const af=$('#ai-form');if(af){af.endpoint.value=data.settings.ai.endpoint||'';af.apiKey.value=data.settings.ai.apiKey||'';af.allowMaterials.checked=!!data.settings.ai.allowMaterials}
  const today=classesToday();const due=data.tasks.filter(t=>t.due===todayStr()&&t.status!=='concluida');
- $('#daily-summary').innerHTML=`<strong>Resumo diário:</strong> ${today.length} aula(s) hoje · ${due.length} tarefa(s) para hoje · ${data.grades.filter(g=>g.date===todayStr()).length} avaliação(ões) hoje. Lembretes ativos: ${Object.entries(data.settings.notifications).filter(([k,v])=>v===true).map(([k])=>k).join(', ')||'nenhum'}. Horário: ${data.settings.notifications.time||'08:00'} · Silêncio a partir de ${data.settings.notifications.quietStart||'22:00'}. Notificação push não é possível no GitHub Pages sem servidor — os lembretes aparecem aqui dentro do app.`;
+ $('#daily-summary').innerHTML=`<strong>Resumo diário:</strong> ${today.length} aula(s) hoje · ${due.length} tarefa(s) para hoje · ${data.grades.filter(g=>g.date===todayStr()).length} avaliação(ões) hoje. Lembretes ativos: ${Object.entries(data.settings.notifications).filter(([k,v])=>v===true).map(([k])=>k).join(', ')||'nenhum'}. Horário: ${data.settings.notifications.time||'08:00'} · Silêncio a partir de ${data.settings.notifications.quietStart||'22:00'}. O cartão de presença fica esperando no Início até você responder. Notificação do navegador só aparece com a sua permissão e enquanto o navegador permitir — sem servidor, não há aviso com o app totalmente fechado.`;
  try{$('#storage-info').textContent=storageInfoText()}catch(e){}
 }
 function exportBackup(){
@@ -526,7 +628,7 @@ function bind(){
  $('#cal-date').onchange=renderCalendar;
  $$('#sched-tabs button').forEach(b=>b.onclick=()=>{schedMode=b.dataset.sched;$$('#sched-tabs button').forEach(x=>x.classList.toggle('active',x===b));renderTasks()});
  $('#period-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.periods.push({id:uid(),year:Number(f.get('year')),semester:f.get('semester'),start:f.get('start'),end:f.get('end'),notes:f.get('notes'),archived:false});save();e.target.reset();renderAll();toast('Período salvo.')};
- $('#discipline-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(!f.get('periodId')){toast('Cadastre um período primeiro.','error');return}window.composeDiscForm();const ff=new FormData(e.target);data.disciplines.push({id:uid(),periodId:ff.get('periodId'),name:ff.get('name'),teacher:ff.get('teacher'),workload:Number(ff.get('workload'))||0,minAvg:Number(ff.get('minAvg'))||'',scheduleText:ff.get('scheduleText'),notes:ff.get('notes'),criteria:ff.get('criteria'),color:ff.get('color')||''});save();e.target.reset();renderAll();toast('Disciplina salva.')};
+ $('#discipline-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(!f.get('periodId')){toast('Cadastre um período primeiro.','error');return}window.composeDiscForm();const ff=new FormData(e.target);data.disciplines.push({id:uid(),periodId:ff.get('periodId'),name:ff.get('name'),teacher:ff.get('teacher'),workload:Number(ff.get('workload'))||0,minAvg:Number(ff.get('minAvg'))||'',scheduleText:ff.get('scheduleText'),notes:ff.get('notes'),criteria:ff.get('criteria'),color:ff.get('color')||'',createdAt:todayStr()});save();e.target.reset();renderAll();toast('Disciplina salva.')};
  $('#task-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.tasks.push({id:uid(),title:f.get('title'),disciplineId:f.get('disciplineId'),due:f.get('due'),priority:f.get('priority'),status:'pendente',goalQty:Number(f.get('goalQty'))||0,goalUnit:f.get('goalUnit'),notes:f.get('notes')});save();e.target.reset();renderAll();toast('Tarefa adicionada.')};
  $('#checkin-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.checkins.push({id:uid(),type:f.get('type'),date:f.get('date')||todayStr(),done:f.get('done'),pending:f.get('pending'),difficulties:f.get('difficulties'),reorg:f.get('reorg')});save();e.target.reset();renderAll();toast('Check-in salvo — as sugestões já consideram ele.')};
  $('#file-form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const file=f.get('file');if(!file||!file.size){toast('Escolha um arquivo.','error');return}const id=uid();const ok=await idbPut(id,file);if(!ok){toast('Não foi possível salvar o arquivo neste navegador.','error');return}data.filesMeta.push({id,disciplineId:f.get('disciplineId'),periodId:data.profile.currentPeriodId,subject:f.get('subject'),kind:f.get('kind'),name:file.name,fileType:file.type||'arquivo',size:file.size,date:todayStr(),favorite:f.get('favorite')==='yes'});save();e.target.reset();renderFiles();toast('Arquivo salvo na biblioteca.')};
@@ -548,7 +650,7 @@ function bind(){
  $('#goal-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.goals.push({id:uid(),title:f.get('title'),desc:f.get('desc'),category:f.get('category'),disciplineId:f.get('disciplineId'),deadline:f.get('deadline'),priority:f.get('priority'),progress:Number(f.get('progress'))||0,period:f.get('period'),done:false});save();e.target.reset();renderGoals();renderDashboard();toast('Meta salva.')};
  $('#profile-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);Object.assign(data.profile,{name:f.get('name'),email:f.get('email'),course:f.get('course'),institution:f.get('institution'),currentPeriodId:f.get('currentPeriodId')});const file=f.get('photo');if(file&&file.size){const r=new FileReader();r.onload=()=>{data.profile.photo=r.result;save();renderSettings()};r.readAsDataURL(file)}save();renderAll();toast('Perfil salvo.')};
  $('#notif-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.settings.notifications={attendance:!!f.get('attendance'),exams:!!f.get('exams'),tasks:!!f.get('tasks'),reviews:!!f.get('reviews'),checkins:!!f.get('checkins'),goals:!!f.get('goals'),time:f.get('time'),quietStart:f.get('quietStart')};save();renderSettings();toast('Preferências de notificação salvas.')};
- $('#notify-perm-btn').onclick=async()=>{if(!('Notification' in window)){toast('Este navegador não suporta notificações.','error');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notificações do navegador ativadas. Lembretes push sem servidor não são possíveis — veja o resumo diário no app.':'Permissão de notificação não concedida.')};
+ $('#notify-perm-btn').onclick=async()=>{if(!('Notification' in window)){toast('Este navegador não suporta notificações.','error');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notificações ativadas. Nos dias de aula, com o app aberto, eu te lembro de responder o cartão de presença. Com o app fechado não há aviso — o cartão fica esperando no Início.':'Permissão de notificação não concedida. Sem problema: o cartão de presença fica esperando no Início.')};
  $('#ai-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);data.settings.ai={endpoint:f.get('endpoint'),apiKey:f.get('apiKey'),allowMaterials:!!f.get('allowMaterials')};save();toast('Configuração da IA salva localmente. A chave não vai para o repositório.')};
  $('#pin-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const pin=f.get('pin');if(pin&&!/^\d{4}$/.test(pin)){toast('O PIN deve ter 4 dígitos.','error');return}data.settings.pin=pin||'';save();toast(data.settings.pin?'PIN local salvo.':'PIN removido.')};
  $('#export-btn').onclick=exportBackup;

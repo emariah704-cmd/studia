@@ -1,5 +1,5 @@
-/* Studia — service worker v11: página, JS e CSS sempre da rede primeiro, nunca serve versão velha do cache. */
-const CACHE='studia-v11';
+/* Studia — service worker v12: página, JS e CSS sempre da rede primeiro, nunca serve versão velha do cache. */
+const CACHE='studia-v12';
 const ASSETS=['./styles.css?v=11','./app.js?v=11','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -675,3 +675,35 @@ body[data-view="academica"] .page-eyebrow{display:none!important}
 .detail-sheet-box{background:var(--bg);color:var(--text);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 20px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(30,22,38,.3)}
 .detail-sheet-box .tabs{flex-wrap:nowrap;overflow-x:auto}
 .detail-sheet-box .tabs button{flex:0 0 auto}
+/* Presença v12: cartãozinho no Início, pontinhos na Agenda, linhas de frequência */
+#dash-attendance{margin:0}
+.att-card{background:var(--card);border:1px solid var(--border-soft);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.att-head{display:flex;align-items:flex-start;gap:12px}
+.att-head .hoje-dot{margin-top:7px}
+.att-head strong{display:block;font-family:var(--serif);font-size:19px;line-height:1.35;color:var(--text)}
+.att-head small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.att-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.att-pill{min-height:48px;padding:12px 18px;border-radius:999px;border:1px solid var(--border-soft);background:var(--card);color:var(--text);font-size:15px;font-weight:700;cursor:pointer}
+.att-pill.fui{background:#DFF0E3;border-color:#BFE0C9;color:#2F6B45}
+.att-pill.nao-fui{background:#FBE3EA;border-color:#F4C3D2;color:#9C4462}
+.att-pill.cancelada{background:var(--lav);border-color:var(--lav);color:var(--purple-d)}
+[data-theme="dark"] .att-pill.fui{background:#274435;border-color:#35604A;color:#BFE8CF}
+[data-theme="dark"] .att-pill.nao-fui{background:#4A2C3A;border-color:#6B4156;color:#F6C9D8}
+.att-more{margin:2px 2px 10px;font-size:14px}
+.att-dots{display:flex;justify-content:center;gap:3px;min-height:9px;margin-top:3px}
+.att-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.att-dot.presente{background:#7FBF8F}
+.att-dot.ausente{background:#E88AA0}
+.att-dot.cancelada{background:#B8B0C0}
+.agenda-day.today .att-dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+.att-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:13px 8px 13px 16px;margin:10px 0;box-shadow:var(--shadow)}
+.att-row-text{flex:1;min-width:0}
+.att-row-text strong{display:block;font-size:16px}
+.att-row-text small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.att-status{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.att-status.presente{background:#DFF0E3;color:#2F6B45}
+.att-status.ausente{background:#FBE3EA;color:#9C4462}
+.att-status.cancelada{background:#ECE8F2;color:#6F6480}
+[data-theme="dark"] .att-status.presente{background:#274435;color:#BFE8CF}
+[data-theme="dark"] .att-status.ausente{background:#4A2C3A;color:#F6C9D8}
+[data-theme="dark"] .att-status.cancelada{background:#3A3348;color:#CFC6DE}
