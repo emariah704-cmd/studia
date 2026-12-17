@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8062A5">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Studia">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 <style id="inline-css">
 /* Studia — visual Lovable-like. Paleta: creme #F4EBDD, lilás #B9A0D8, roxo #8062A5, lavanda #E5D9F0.
    Mobile-first, coluna única centralizada, cartões brancos, cantos generosos, estados vazios desenhados. */
@@ -736,6 +736,33 @@ body[data-view="academica"] .page-eyebrow{display:none!important}
 .q-alt.correct .q-alt-letter{background:#7FBF8F;color:#fff}
 .q-alt-check{margin-left:auto;flex-shrink:0;font-size:12px;font-weight:800;color:#2F6B45;background:#DFF0E3;padding:4px 10px;border-radius:999px}
 [data-theme="dark"] .q-alt-check{background:#23483A;color:#BFE8CF}
+
+/* Tempo de estudo (v14) */
+.tempo-card{background:var(--card);border:1px solid var(--border-soft);border-radius:20px;padding:20px;margin:14px 0;box-shadow:var(--shadow)}
+.tempo-eyebrow{margin:0;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em}
+.tempo-big{font-family:var(--serif);font-size:44px;line-height:1.1;margin:6px 0 10px;color:var(--text)}
+.tempo-pattern{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 14px}
+.tempo-grid{display:grid;grid-template-columns:18px repeat(24,1fr);align-items:center;justify-items:center;row-gap:7px;margin-top:8px}
+.tempo-grid-day{color:var(--muted);font-size:12px;font-weight:700}
+.tempo-dot{border-radius:50%;background:var(--lav);display:block}
+.tempo-dot.on{background:var(--purple)}
+[data-theme="dark"] .tempo-dot{background:#342747}
+[data-theme="dark"] .tempo-dot.on{background:var(--lilac)}
+.tempo-grid-hour{color:var(--muted);font-size:12px;justify-self:start;margin-top:4px}
+.tempo-equiv-title{font-size:17px;margin:14px 0 6px;color:var(--text)}
+.tempo-equiv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin:10px 0}
+.tempo-equiv svg{width:44px;height:44px;color:var(--purple);margin:0 auto}
+[data-theme="dark"] .tempo-equiv svg{color:var(--lilac)}
+.tempo-equiv strong{display:block;font-family:var(--serif);font-size:34px;margin:6px 0 2px;color:var(--text)}
+.tempo-equiv small{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.tempo-pride{color:var(--purple-d);font-weight:700;text-align:center;margin:14px 0 0}
+[data-theme="dark"] .tempo-pride{color:var(--lilac)}
+.tempo-mini-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0 90px}
+.tempo-mini{background:var(--card);border:1px solid var(--border-soft);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.tempo-mini strong{display:block;font-family:var(--serif);font-size:28px;color:var(--text)}
+.tempo-mini small{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#view-tempo .fab-add{bottom:calc(92px + env(safe-area-inset-bottom))}
+
 </style>
 
 
@@ -745,7 +772,7 @@ body[data-view="academica"] .page-eyebrow{display:none!important}
 </head>
 <body>
 <script>
-(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=13')){location.replace(location.pathname+'?v=13');}} }catch(e){}})();
+(function(){try{var bg=getComputedStyle(document.body).backgroundColor;if(bg==='rgb(255, 255, 255)'||bg==='rgba(0, 0, 0, 0)'){if(!location.search.includes('v=14')){location.replace(location.pathname+'?v=14');}} }catch(e){}})();
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js')>-1){/* new sw will take over */}})}).catch(function(){})}
 </script>
 <div class="app">
@@ -875,6 +902,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <div class="focus-actions"><button class="btn" id="focus-pause" type="button">Pausar</button><button class="btn secondary" id="focus-reset" type="button">Reiniciar</button></div>
 <div class="focus-now"><small>Estudando agora</small><div id="focus-now-name"><strong>Escolha uma disciplina</strong></div><select id="focus-disc" aria-label="Disciplina do foco"></select></div>
 <button class="link-btn chat-options-link" id="focus-options-btn" type="button">Mais opções de foco</button>
+<button type="button" class="mais-row" id="tempo-entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span><strong>Tempo de estudo</strong><small id="tempo-entry-sub">Veja o quanto você já estudou</small></span><span class="chev">›</span></button>
 <div class="sheet-wrap hidden" id="sheet-focus-options" role="dialog" aria-modal="true" aria-label="Mais opções de foco"><div class="sheet-box"><div class="sheet-grip"></div><button class="sheet-x" type="button" data-close-sheet="sheet-focus-options" aria-label="Fechar">×</button><h3 class="sheet-title">Mais opções de foco</h3><p class="sheet-sub">Sem método imposto — ajuste como quiser.</p>
 <div class="focus-mode-label" id="focus-mode-label">Momento de foco · 40/10</div>
 <button class="btn" id="focus-4010-start" type="button" style="width:100%;margin:12px 0">Começar foco 40/10</button>
@@ -886,6 +914,14 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 <div id="focus-history"></div>
 </div></div>
 </section>
+<section class="view" id="view-tempo" aria-label="Tempo de estudo">
+<div class="tabs" id="tempo-period-tabs"><button type="button" data-tempo-period="mes">Este mês</button><button type="button" data-tempo-period="ano" class="active">Este ano</button><button type="button" data-tempo-period="tudo">Tudo</button></div>
+<div id="tempo-stats"></div>
+<div class="card"><h3>Registrar tempo</h3><form id="session-form"><div class="row"><div><label>Data<input name="date" type="date" id="session-date"></label></div><div><label>Hora em que começou<input name="time" type="time"></label></div></div><div class="row"><div><label>Minutos estudados *<input name="minutes" type="number" min="1" max="1440" required placeholder="Ex.: 40"></label></div><div><label>Disciplina<select name="disciplineId" id="session-disc"></select></label></div></div><button class="btn" type="submit" style="width:100%">Salvar tempo de estudo</button></form></div>
+<button class="btn fab-add" id="tempo-add-btn" type="button">+ Registrar tempo</button>
+</section>
+
+
 <section class="view" id="view-mais" aria-label="Mais">
 <div id="mais-profile"></div>
 <nav id="mais-list" aria-label="Todas as áreas"></nav>
@@ -922,5 +958,5 @@ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then
 </div>
 <div id="modal-root"></div><div id="toast-root"></div>
 <div id="setup-root"></div>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body></html>

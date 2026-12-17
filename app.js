@@ -34,8 +34,8 @@ function idbGet(id){return new Promise(res=>{if(!idb)return res(null);const r=id
 function idbDel(id){if(!idb)return;idb.transaction('files','readwrite').objectStore('files').delete(id)}
 // Navegação
 const VIEWS=[['inicio','Início'],['academica','Vida acadêmica'],['cronograma','Agenda'],['foco','Foco'],['biblioteca','Biblioteca e caderno digital'],['estudos','Central de estudos'],['chat','Assistente'],['desempenho','Evolução'],['horas','Horas e metas'],['mais','Mais'],['config','Configurações']];
-const TITLES={inicio:['Início','Um passo de cada vez.',''],academica:['Vida acadêmica','Períodos, disciplinas, frequência e notas.',''],cronograma:['Calendário','Sua agenda de aulas, entregas e blocos de estudo.','Agenda'],foco:['Foco','Um tempo só para você e seus estudos.','Pomodoro'],biblioteca:['Biblioteca','Materiais, arquivos e seu caderno digital.','Biblioteca e caderno digital'],estudos:['Central de estudos','Questões, simulados e revisão de erros.','Estudos'],chat:['Assistente','Assistente local — baseado nos seus materiais.','Pergunte aos seus materiais'],desempenho:['Evolução','Domínio dos conteúdos, sem pressa e sem cobrança.','Desempenho'],horas:['Horas complementares','Horas, validação e suas metas.','Evolução'],mais:['Mais','Tudo o resto, organizado e fora do caminho.',''],config:['Configurações','Perfil, tema, notificações, PIN e backup.','Mais']};
-const TAB_OF={inicio:'inicio',academica:'academica',cronograma:'cronograma',foco:'foco',biblioteca:'mais',estudos:'mais',chat:'mais',desempenho:'mais',horas:'mais',mais:'mais',config:'mais'};
+const TITLES={inicio:['Início','Um passo de cada vez.',''],academica:['Vida acadêmica','Períodos, disciplinas, frequência e notas.',''],cronograma:['Calendário','Sua agenda de aulas, entregas e blocos de estudo.','Agenda'],foco:['Foco','Um tempo só para você e seus estudos.','Pomodoro'],biblioteca:['Biblioteca','Materiais, arquivos e seu caderno digital.','Biblioteca e caderno digital'],estudos:['Central de estudos','Questões, simulados e revisão de erros.','Estudos'],chat:['Assistente','Assistente local — baseado nos seus materiais.','Pergunte aos seus materiais'],desempenho:['Evolução','Domínio dos conteúdos, sem pressa e sem cobrança.','Desempenho'],horas:['Horas complementares','Horas, validação e suas metas.','Evolução'],mais:['Mais','Tudo o resto, organizado e fora do caminho.',''],config:['Configurações','Perfil, tema, notificações, PIN e backup.','Mais'],tempo:['Tempo de estudo','Veja o quanto você já estudou, sem cobrança.','Foco']};
+const TAB_OF={inicio:'inicio',academica:'academica',cronograma:'cronograma',foco:'foco',biblioteca:'mais',estudos:'mais',chat:'mais',desempenho:'mais',horas:'mais',mais:'mais',config:'mais',tempo:'foco'};
 let currentView='inicio', calMode='dia', schedMode='dia', openDiscId=null, openDiscTab='overview', currentChatId=null;
 let dashDay=todayStr();
 const IC={
@@ -541,7 +541,56 @@ function renderFocusHistory(){
  const byDisc={};data.sessions.forEach(s=>{byDisc[s.disciplineId]=(byDisc[s.disciplineId]||0)+Number(s.minutes||0)});
  $('#focus-history').innerHTML='<h4>Histórico de sessões</h4>'+(data.sessions.length?data.sessions.slice().reverse().slice(0,10).map(s=>`<p>• ${fmtDate(s.date)} — ${esc(discName(s.disciplineId))}: ${fmtHours(s.minutes)} (${esc(s.type)})</p>`).join(''):'<p class="muted">Nenhuma sessão registrada.</p>')+Object.entries(byDisc).map(([k,v])=>`<p>Tempo total em ${esc(discName(k))}: <strong>${fmtHours(v)}</strong></p>`).join('');
 }
-function logSession(minutes,type){if(minutes<1)return;data.sessions.push({id:uid(),disciplineId:$('#focus-disc').value||'',date:todayStr(),minutes,type});save();renderFocusHistory()}
+function logSession(minutes,type){if(minutes<1)return;const started=new Date(Date.now()-minutes*60000);data.sessions.push({id:uid(),disciplineId:$('#focus-disc').value||'',date:todayStr(),minutes,type,startedAt:started.toISOString()});save();renderFocusHistory();renderTempo()}
+
+// ---------- Tempo de estudo (v14) ----------
+let tempoPeriod='ano';
+function sessionMinutes(s){return Number(s&&s.minutes)||0}
+function sessionStart(s){if(s&&s.startedAt){const d=new Date(s.startedAt);if(!isNaN(d))return d}if(s&&s.date){const d=new Date(s.date+'T12:00:00');if(!isNaN(d))return d}return null}
+function tempoSessions(period){const now=new Date();return (data.sessions||[]).filter(s=>{const d=sessionStart(s);if(!d)return period==='tudo';if(period==='ano')return d.getFullYear()===now.getFullYear();if(period==='mes')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();return true})}
+function tempoEquiv(min){return{episodios:Math.round(min/50),filmes:Math.floor(min/120),reels:Math.round(min*60/30.075)}}
+function tempoTotalLabel(min){const h=Math.floor(min/60),m=Math.round(min%60);if(h&&m)return `${h}h ${m}min`;if(h)return `${h}h`;return `${m}min`}
+function tempoPattern(list){const timed=list.filter(s=>s.startedAt);if(!timed.length)return '';const parts={madrugada:0,manha:0,'meio-dia':0,tarde:0,noite:0};const dows=[0,0,0,0,0,0,0];timed.forEach(s=>{const d=sessionStart(s),h=d.getHours(),m=sessionMinutes(s);parts[h<6?'madrugada':h<11?'manha':h<14?'meio-dia':h<18?'tarde':'noite']+=m;dows[(d.getDay()+6)%7]+=m});
+ const topPart=Object.entries(parts).sort((a,b)=>b[1]-a[1])[0];const topDow=dows.indexOf(Math.max(...dows));
+ const partTxt={madrugada:'de madrugada','manha':'pela manhã','meio-dia':'no meio do dia',tarde:'à tarde',noite:'à noite'}[topPart[0]];
+ const dowTxt=['na segunda','na terça','na quarta','na quinta','na sexta','no sábado','no domingo'][topDow];
+ return `Você estuda ao longo do dia. A maior parte acontece ${partTxt}, e o seu dia mais forte costuma ser ${dowTxt}.`}
+function tempoGrid(list){const grid=Array.from({length:7},()=>Array(24).fill(0));let max=0;list.forEach(s=>{if(!s.startedAt)return;const d=sessionStart(s);const r=(d.getDay()+6)%7,c=d.getHours();grid[r][c]+=sessionMinutes(s);if(grid[r][c]>max)max=grid[r][c]});
+ const rows=['S','T','Q','Q','S','S','D'];
+ let html='<div class="tempo-grid" role="img" aria-label="Mapa dos horários em que você estuda, por dia da semana">';
+ rows.forEach((r,i)=>{html+=`<span class="tempo-grid-day">${r}</span>`;for(let c=0;c<24;c++){const v=grid[i][c];const size=v?Math.max(5,Math.round(5+9*Math.sqrt(v/(max||1)))):3;html+=`<span class="tempo-dot${v?' on':''}" style="width:${size}px;height:${size}px" title="${v?tempoTotalLabel(v):''}"></span>`}});
+ html+='<span></span><span class="tempo-grid-hour" style="grid-column:2/7">Meia-noite</span><span class="tempo-grid-hour" style="grid-column:8/10">06</span><span class="tempo-grid-hour" style="grid-column:13/17">Meio-dia</span><span class="tempo-grid-hour" style="grid-column:19/21">18</span></div>';
+ return html}
+const IC_TV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 3l4 4 4-4M9 22h6"/></svg>';
+const IC_FILM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1.6"/><circle cx="8.5" cy="14" r="1.6"/><circle cx="15.5" cy="14" r="1.6"/></svg>';
+const IC_REEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 8h4M10 12h4M10 16h4"/></svg>';
+function renderTempo(){const el=$('#tempo-stats');if(!el)return;
+ $$('#tempo-period-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tempoPeriod===tempoPeriod));
+ const list=tempoSessions(tempoPeriod);const total=list.reduce((a,s)=>a+sessionMinutes(s),0);
+ const periodLabel=tempoPeriod==='ano'?'Este ano':tempoPeriod==='mes'?'Este mês':'Todo o tempo';
+ const entry=$('#tempo-entry-sub');if(entry){const y=tempoSessions('ano').reduce((a,s)=>a+sessionMinutes(s),0);entry.textContent=y?tempoTotalLabel(y)+' estudados este ano — veja o quanto você já fez':'Veja o quanto você já estudou'}
+ if(!total){el.innerHTML=`<div class="empty-state"><div class="empty-icon">${IC.foco}</div><h4>Seu tempo de estudo começa aqui</h4><p>Faça uma primeira sessão de foco, ou registre um tempo que você já estudou fora do app. Cada minuto conta — e vai dar orgulho de ver.</p><button class="btn" type="button" onclick="go('foco')">Começar um foco</button></div>`;return}
+ const eq=tempoEquiv(total);const days=new Set(list.map(s=>s.date).filter(Boolean)).size;
+ const maior=Math.max(...list.map(sessionMinutes));const media=Math.round(total/list.length);
+ const pattern=tempoPattern(list);
+ el.innerHTML=`
+ <div class="tempo-card"><p class="tempo-eyebrow">${periodLabel}</p><p class="tempo-big">${tempoTotalLabel(total)}</p>
+ ${pattern?`<p class="tempo-pattern">${pattern}</p>`:''}
+ ${tempoGrid(list)}</div>
+ <div class="tempo-card"><p class="tempo-eyebrow">Tempo de foco</p><p class="tempo-big">${tempoTotalLabel(total)}</p>
+ ${total>=10?`<p class="tempo-equiv-title">Isso equivale a</p><div class="tempo-equiv">
+  <div>${IC_TV}<strong>${eq.episodios}</strong><small>Episódios de TV</small></div>
+  <div>${IC_FILM}<strong>${eq.filmes}</strong><small>${eq.filmes===1?'Filme':'Filmes'}</small></div>
+  <div>${IC_REEL}<strong>${eq.reels}</strong><small>Reels</small></div></div>
+  <p class="tempo-pride">Você escolheu estudar. Isso é motivo de orgulho.</p>`
+ :`<p class="tempo-pattern">Cada minuto conta. Continue, que daqui a pouco esse tempo vira uma conquista daquelas.</p>`}</div>
+ <div class="tempo-mini-row">
+  <div class="tempo-mini"><strong>${list.length}</strong><small>${list.length===1?'Sessão':'Sessões'}</small></div>
+  <div class="tempo-mini"><strong>${tempoTotalLabel(media)}</strong><small>Média por sessão</small></div>
+  <div class="tempo-mini"><strong>${tempoTotalLabel(maior)}</strong><small>Maior sessão</small></div>
+  <div class="tempo-mini"><strong>${days}</strong><small>${days===1?'Dia estudado':'Dias estudados'}</small></div>
+ </div>`}
+
 // ---------- Busca global ----------
 function doSearch(q){
  if(!q){toast('Digite algo para buscar.');return}
@@ -582,17 +631,17 @@ function checkPin(){
 function fillSelects(){
  const opts=data.disciplines.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
  const withEmpty='<option value="">—</option>'+opts;
- ['#task-disc','#file-disc','#note-disc','#q-disc','#quiz-disc','#content-disc','#goal-disc','#focus-disc','#chat-disc'].forEach(s=>{const el=$(s);if(el)el.innerHTML=s==='#chat-disc'||s==='#focus-disc'?withEmpty:opts});
+ ['#task-disc','#file-disc','#note-disc','#q-disc','#quiz-disc','#content-disc','#goal-disc','#focus-disc','#chat-disc','#session-disc'].forEach(s=>{const el=$(s);if(el)el.innerHTML=s==='#chat-disc'||s==='#focus-disc'||s==='#session-disc'?withEmpty:opts});
  $('#lib-filter-disc').innerHTML='<option value="">Todas as disciplinas</option>'+opts;
  $('#note-period').innerHTML=data.periods.map(p=>`<option value="${p.id}">${esc(periodName(p.id))}</option>`).join('');
  $('#profile-period').innerHTML=data.periods.map(p=>`<option value="${p.id}">${esc(periodName(p.id))}</option>`).join('');
  $('#cal-date').value=$('#cal-date').value||todayStr();
 }
-function renderAll(){renderNav();applyTheme();fillSelects();renderDashboard();renderPeriods();renderDisciplines();renderCalendar();renderDisciplineDetail();renderTasks();renderFiles();renderNotes();renderQuestions();renderChat();renderContents();renderHours();renderGoals();renderFocusHistory();renderSettings();updateFocusUI()}
+function renderAll(){renderNav();applyTheme();fillSelects();renderDashboard();renderPeriods();renderDisciplines();renderCalendar();renderDisciplineDetail();renderTasks();renderFiles();renderNotes();renderQuestions();renderChat();renderContents();renderHours();renderGoals();renderFocusHistory();renderTempo();renderSettings();updateFocusUI()}
 // ---------- Eventos ----------
 function bind(){
  // Folhas que sobem (fluxo guiado, padrão dos PDFs) — formulários existentes, sem remover nada
- const SHEETS={'period-form':['Novo período','Ex.: 2026 · 2º semestre, com início e fim','+ Novo período'],'discipline-form':['Nova disciplina','','+ Nova disciplina'],'profile-form':['Perfil','Nome, curso e instituição','Perfil'],'notif-form':['Tema e notificações','Claro, escuro ou automático','Tema e notificações'],'ai-form':['Assistente / IA','Configuração futura — sem servidor, sem chave no repositório','Assistente / IA'],'pin-form':['Segurança, backup e dados','PIN local, backup e salvamento neste aparelho','Segurança, backup e dados'],'quiz-form':['Montar simulado','Quantidade, duração e filtros','+ Montar simulado'],'hours-config-form':['Configurar horas','Total exigido e categorias','Configurar horas'],'task-form':['Nova tarefa','Uma prioridade de cada vez','+ Nova tarefa'],'checkin-form':['Novo check-in','O que foi feito, o que ficou e o que reorganizar','+ Novo check-in'],'file-form':['Enviar arquivo','Material original, resumo ou anotação','+ Enviar arquivo'],'note-form':['Novo documento','Seu resumo, esquema ou anotação','+ Novo documento'],'question-form':['Nova questão','Para o banco e para os simulados','+ Nova questão'],'content-form':['Novo conteúdo','Para acompanhar o domínio','+ Novo conteúdo'],'hour-form':['Registrar atividade','Horas complementares concluídas','+ Registrar atividade'],'wish-form':['Lista de interesse','Não conta como hora até concluir','+ Adicionar à lista'],'goal-form':['Nova meta','Um propósito de cada vez','+ Nova meta']};
+ const SHEETS={'period-form':['Novo período','Ex.: 2026 · 2º semestre, com início e fim','+ Novo período'],'discipline-form':['Nova disciplina','','+ Nova disciplina'],'profile-form':['Perfil','Nome, curso e instituição','Perfil'],'notif-form':['Tema e notificações','Claro, escuro ou automático','Tema e notificações'],'ai-form':['Assistente / IA','Configuração futura — sem servidor, sem chave no repositório','Assistente / IA'],'pin-form':['Segurança, backup e dados','PIN local, backup e salvamento neste aparelho','Segurança, backup e dados'],'quiz-form':['Montar simulado','Quantidade, duração e filtros','+ Montar simulado'],'hours-config-form':['Configurar horas','Total exigido e categorias','Configurar horas'],'task-form':['Nova tarefa','Uma prioridade de cada vez','+ Nova tarefa'],'checkin-form':['Novo check-in','O que foi feito, o que ficou e o que reorganizar','+ Novo check-in'],'file-form':['Enviar arquivo','Material original, resumo ou anotação','+ Enviar arquivo'],'note-form':['Novo documento','Seu resumo, esquema ou anotação','+ Novo documento'],'question-form':['Nova questão','Para o banco e para os simulados','+ Nova questão'],'content-form':['Novo conteúdo','Para acompanhar o domínio','+ Novo conteúdo'],'hour-form':['Registrar atividade','Horas complementares concluídas','+ Registrar atividade'],'wish-form':['Lista de interesse','Não conta como hora até concluir','+ Adicionar à lista'],'goal-form':['Nova meta','Um propósito de cada vez','+ Nova meta'],'session-form':['Registrar tempo de estudo','Estudou fora do cronômetro? Conta também.','+ Registrar tempo']};
  window.openSheet=id=>{const w=document.getElementById('sheet-'+id);if(w){w.classList.remove('hidden');if(id==='discipline-form'){const cp=currentPeriod();const pill=w.querySelector('.sheet-pill');if(pill)pill.textContent=cp?cp.year+' · '+cp.semester:'';const sel=$('#disc-period');if(sel&&cp)sel.value=cp.id}const i=w.querySelector('input:not([type=hidden]),select,textarea');if(i)setTimeout(()=>i.focus(),80)}};
  window.closeSheetEl=id=>{const w=document.getElementById(id);if(w)w.classList.add('hidden')};
  window.closeSheet=id=>{const w=document.getElementById('sheet-'+id);if(w)w.classList.add('hidden')};
@@ -613,6 +662,11 @@ function bind(){
  const cho=$('#chat-options-btn');if(cho)cho.onclick=()=>{const w=$('#sheet-chat-options');if(w)w.classList.remove('hidden')};
  const chh=$('#chat-history-btn');if(chh)chh.onclick=()=>{renderChat();const w=$('#sheet-chat-history');if(w)w.classList.remove('hidden')};
  const foo=$('#focus-options-btn');if(foo)foo.onclick=()=>{const w=$('#sheet-focus-options');if(w)w.classList.remove('hidden')};
+ const te=$('#tempo-entry');if(te)te.onclick=()=>go('tempo');
+ $$('#tempo-period-tabs button').forEach(b=>b.onclick=()=>{tempoPeriod=b.dataset.tempoPeriod;renderTempo()});
+ const tab=$('#tempo-add-btn');if(tab)tab.onclick=()=>{const d=$('#session-date');if(d&&!d.value)d.value=todayStr();openSheet('session-form')};
+ const sf=$('#session-form');if(sf)sf.onsubmit=e=>{e.preventDefault();const f=new FormData(sf);const mins=Math.round(Number(f.get('minutes'))||0);if(mins<1){toast('Informe os minutos estudados.','error');return}const date=f.get('date')||todayStr();const time=f.get('time')||'12:00';const started=new Date(date+'T'+time+':00');data.sessions.push({id:uid(),disciplineId:f.get('disciplineId')||'',date,minutes:mins,type:'manual',startedAt:isNaN(started)?undefined:started.toISOString()});save();sf.reset();renderAll();toast('Tempo de estudo registrado. Orgulho!')};
+
  $$('#config-list [data-open-sheet]').forEach(b=>b.onclick=()=>openSheet(b.dataset.openSheet));
  // Um Adicionar por área: menu limpo, formulários só nas folhas
  const addMenu=(title,items)=>menuModal(title,items);

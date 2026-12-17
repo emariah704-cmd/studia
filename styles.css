@@ -725,3 +725,29 @@ body[data-view="academica"] .page-eyebrow{display:none!important}
 .q-alt.correct .q-alt-letter{background:#7FBF8F;color:#fff}
 .q-alt-check{margin-left:auto;flex-shrink:0;font-size:12px;font-weight:800;color:#2F6B45;background:#DFF0E3;padding:4px 10px;border-radius:999px}
 [data-theme="dark"] .q-alt-check{background:#23483A;color:#BFE8CF}
+
+/* Tempo de estudo (v14) */
+.tempo-card{background:var(--card);border:1px solid var(--border-soft);border-radius:20px;padding:20px;margin:14px 0;box-shadow:var(--shadow)}
+.tempo-eyebrow{margin:0;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em}
+.tempo-big{font-family:var(--serif);font-size:44px;line-height:1.1;margin:6px 0 10px;color:var(--text)}
+.tempo-pattern{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 14px}
+.tempo-grid{display:grid;grid-template-columns:18px repeat(24,1fr);align-items:center;justify-items:center;row-gap:7px;margin-top:8px}
+.tempo-grid-day{color:var(--muted);font-size:12px;font-weight:700}
+.tempo-dot{border-radius:50%;background:var(--lav);display:block}
+.tempo-dot.on{background:var(--purple)}
+[data-theme="dark"] .tempo-dot{background:#342747}
+[data-theme="dark"] .tempo-dot.on{background:var(--lilac)}
+.tempo-grid-hour{color:var(--muted);font-size:12px;justify-self:start;margin-top:4px}
+.tempo-equiv-title{font-size:17px;margin:14px 0 6px;color:var(--text)}
+.tempo-equiv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin:10px 0}
+.tempo-equiv svg{width:44px;height:44px;color:var(--purple);margin:0 auto}
+[data-theme="dark"] .tempo-equiv svg{color:var(--lilac)}
+.tempo-equiv strong{display:block;font-family:var(--serif);font-size:34px;margin:6px 0 2px;color:var(--text)}
+.tempo-equiv small{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.tempo-pride{color:var(--purple-d);font-weight:700;text-align:center;margin:14px 0 0}
+[data-theme="dark"] .tempo-pride{color:var(--lilac)}
+.tempo-mini-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0 90px}
+.tempo-mini{background:var(--card);border:1px solid var(--border-soft);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.tempo-mini strong{display:block;font-family:var(--serif);font-size:28px;color:var(--text)}
+.tempo-mini small{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#view-tempo .fab-add{bottom:calc(92px + env(safe-area-inset-bottom))}
