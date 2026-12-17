@@ -707,3 +707,21 @@ body[data-view="academica"] .page-eyebrow{display:none!important}
 [data-theme="dark"] .att-status.presente{background:#274435;color:#BFE8CF}
 [data-theme="dark"] .att-status.ausente{background:#4A2C3A;color:#F6C9D8}
 [data-theme="dark"] .att-status.cancelada{background:#3A3348;color:#CFC6DE}
+
+/* v13: faltas restantes, justificada, resumo do mês, alternativa correta por toque */
+.att-dot.justificada{background:#E8B34B}
+.att-status.justificada{background:#FBF0D3;color:#8A6414}
+[data-theme="dark"] .att-status.justificada{background:#4A3A1E;color:#F4D89A}
+.disc-absences{color:var(--muted);font-weight:600}
+.disc-absences.att-limit-warn{color:#A86A00}
+.disc-absences.att-limit-hit{color:#B3261E}
+[data-theme="dark"] .disc-absences.att-limit-warn{color:#E8B45A}
+[data-theme="dark"] .disc-absences.att-limit-hit{color:#F2A49E}
+.att-month-summary{margin:10px 2px 0;color:var(--muted);font-size:14px;text-align:center}
+.q-alt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:48px;padding:12px 14px;margin:6px 0;border-radius:16px;border:1.5px solid var(--border-soft);background:var(--card);color:var(--text);font-size:15px;cursor:pointer}
+.q-alt-letter{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--lav);color:var(--purple-d);font-weight:800;font-size:13px}
+.q-alt.correct{border-color:#7FBF8F;background:#EFF7F0}
+[data-theme="dark"] .q-alt.correct{background:#274435;border-color:#35604A}
+.q-alt.correct .q-alt-letter{background:#7FBF8F;color:#fff}
+.q-alt-check{margin-left:auto;flex-shrink:0;font-size:12px;font-weight:800;color:#2F6B45;background:#DFF0E3;padding:4px 10px;border-radius:999px}
+[data-theme="dark"] .q-alt-check{background:#23483A;color:#BFE8CF}
